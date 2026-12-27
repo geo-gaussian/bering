@@ -55,7 +55,10 @@ func (r *Resolver) ResolveAddress(address schema.Address, expectedKind string) (
 		return nil, fmt.Errorf("%w: %s", ErrUnknownReference, address.String())
 	}
 	if expectedKind != "" && address.Kind() != expectedKind {
-		return nil, fmt.Errorf("%w: %s has kind %q, want %q", ErrReferenceKind, address.String(), address.Kind(), expectedKind)
+		return nil, fmt.Errorf(
+			"%w: %s has kind %q, want %q",
+			ErrReferenceKind, address.String(), address.Kind(), expectedKind,
+		)
 	}
 	return object, nil
 }

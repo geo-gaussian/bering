@@ -91,10 +91,16 @@ func TestTableValidateInvalid(t *testing.T) {
 		{name: "unknown primary key column", table: mutate(func(t *Table) { t.PrimaryKey.Columns = []string{"missing"} })},
 		{name: "duplicate primary key name", table: mutate(func(t *Table) { t.PrimaryKey.Name = "users_manager_fk" })},
 		{name: "invalid foreign key", table: mutate(func(t *Table) { t.ForeignKeys[0].Name = "" })},
-		{name: "foreign key unknown column", table: mutate(func(t *Table) { t.ForeignKeys[0].Columns = []string{"missing"} })},
-		{name: "duplicate foreign key name", table: mutate(func(t *Table) { t.ForeignKeys = append(t.ForeignKeys, t.ForeignKeys[0]) })},
+		{name: "foreign key unknown column", table: mutate(func(t *Table) {
+			t.ForeignKeys[0].Columns = []string{"missing"}
+		})},
+		{name: "duplicate foreign key name", table: mutate(func(t *Table) {
+			t.ForeignKeys = append(t.ForeignKeys, t.ForeignKeys[0])
+		})},
 		{name: "invalid unique", table: mutate(func(t *Table) { t.UniqueConstraints[0].Name = "" })},
-		{name: "unique unknown column", table: mutate(func(t *Table) { t.UniqueConstraints[0].Columns = []string{"missing"} })},
+		{name: "unique unknown column", table: mutate(func(t *Table) {
+			t.UniqueConstraints[0].Columns = []string{"missing"}
+		})},
 		{name: "duplicate unique name", table: mutate(func(t *Table) { t.UniqueConstraints[0].Name = "users_manager_fk" })},
 		{name: "invalid check", table: mutate(func(t *Table) { t.Checks[0].Expression = "" })},
 		{name: "duplicate check name", table: mutate(func(t *Table) { t.Checks[0].Name = "users_manager_fk" })},

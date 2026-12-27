@@ -6,7 +6,10 @@ import (
 )
 
 func TestEnumTypeValidate(t *testing.T) {
-	valid := EnumType{Schema: "public", Name: "status", Values: []string{"pending", "in progress", "done"}, Comment: "work status"}
+	valid := EnumType{
+		Schema: "public", Name: "status",
+		Values: []string{"pending", "in progress", "done"}, Comment: "work status",
+	}
 	if err := valid.Validate(); err != nil {
 		t.Fatalf("Validate() error = %v", err)
 	}

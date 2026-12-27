@@ -47,7 +47,8 @@ func TestParseTypeValidFixtures(t *testing.T) {
 }
 
 func equalTypeRef(left, right TypeRef) bool {
-	if left.Name != right.Name || left.Schema != right.Schema || left.ArrayDimensions != right.ArrayDimensions || len(left.Modifiers) != len(right.Modifiers) {
+	if left.Name != right.Name || left.Schema != right.Schema ||
+		left.ArrayDimensions != right.ArrayDimensions || len(left.Modifiers) != len(right.Modifiers) {
 		return false
 	}
 	for i := range left.Modifiers {

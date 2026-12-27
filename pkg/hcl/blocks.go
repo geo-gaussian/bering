@@ -89,7 +89,10 @@ func (r *BlockRegistry) RegisterEngine(descriptor engine.EngineDescriptor) error
 	for _, decoder := range descriptor.BlockDecoders {
 		blockDecoder, ok := decoder.(BlockDecoder)
 		if !ok {
-			return fmt.Errorf("%w: engine %q decoder %q does not implement block decoding", ErrInvalidBlock, descriptor.Name, decoder.BlockKind())
+			return fmt.Errorf(
+				"%w: engine %q decoder %q does not implement block decoding",
+				ErrInvalidBlock, descriptor.Name, decoder.BlockKind(),
+			)
 		}
 		if err := r.Register(blockDecoder); err != nil {
 			return err
@@ -112,7 +115,9 @@ func (r *BlockRegistry) RegisteredKinds() []string {
 }
 
 // DecodeBlock dispatches one block to its registered decoder.
-func (r *BlockRegistry) DecodeBlock(context BlockContext, block *hclsyntax.Block) ([]schema.Object, []schema.Diagnostic) {
+func (r *BlockRegistry) DecodeBlock(
+	context BlockContext, block *hclsyntax.Block,
+) ([]schema.Object, []schema.Diagnostic) {
 	decoder, ok := r.decoders[block.Type]
 	if !ok {
 		return nil, []schema.Diagnostic{errorDiagnostic(block.TypeRange, fmt.Sprintf("unknown block type %q", block.Type))}
@@ -123,7 +128,9 @@ func (r *BlockRegistry) DecodeBlock(context BlockContext, block *hclsyntax.Block
 
 // DecodeBlocks expands for_each blocks and dispatches each result with the
 // inherited evaluation and each context.
-func (r *BlockRegistry) DecodeBlocks(context BlockContext, blocks hclsyntax.Blocks) ([]schema.Object, []schema.Diagnostic) {
+func (r *BlockRegistry) DecodeBlocks(
+	context BlockContext, blocks hclsyntax.Blocks,
+) ([]schema.Object, []schema.Diagnostic) {
 	expanded, diagnostics := ExpandBlocks(blocks, context.EvalContext, context.File)
 	var objects []schema.Object
 	for _, block := range expanded {

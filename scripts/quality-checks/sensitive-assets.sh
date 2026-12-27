@@ -48,7 +48,9 @@ check "Google API key" 'AIza[0-9A-Za-z_-]{35}'
 check "OpenAI API key" 'sk-[A-Za-z0-9]{20,}'
 check "bearer token" '[Bb]earer [A-Za-z0-9._~+/-]{20,}'
 check "credentials in a URL" '://[^/:@[:space:]]+:[^/@[:space:]]+@'
-check "secret assignment" '(password|passwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret)[[:space:]]*[:=][[:space:]]*[^[:space:]]{8,}'
+secret_assignment='(password|passwd|secret|token|api[_-]?key|access[_-]?key|'
+secret_assignment="${secret_assignment}client[_-]?secret)[[:space:]]*[:=][[:space:]]*[^[:space:]]{8,}"
+check "secret assignment" "$secret_assignment"
 
 if [ -s "$findings" ]; then
 	cat "$findings"

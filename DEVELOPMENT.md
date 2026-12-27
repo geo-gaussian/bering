@@ -15,6 +15,7 @@ make check-yaml-ext
 make check-docs
 make check-file-length
 make check-inline-programs
+make check-line-length
 make check-platforms
 make vet
 make test
