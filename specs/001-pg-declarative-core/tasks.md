@@ -124,7 +124,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       `each.key`/`each.value`, duplicate-name diagnostics and map/list ordering
       in `pkg/hcl/foreach.go` with golden fixtures
       `pkg/hcl/testdata/foreach/` (FR-102, SC-102; epic #3; depends on T010)
-- [ ] T012 [US1] Implement engine-registered block decoding hooks and
+- [x] T012 [US1] Implement engine-registered block decoding hooks and
       cross-file address reference resolution in `pkg/hcl/blocks.go`,
       `pkg/hcl/refs.go` with tests (FR-101, FR-102, FR-111; epic #3; depends on
       T006, T009)
