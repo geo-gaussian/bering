@@ -58,3 +58,4 @@ mitchellh
 myschema
 Diag
 hclsyntax
+vendored

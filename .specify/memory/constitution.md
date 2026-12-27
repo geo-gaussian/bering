@@ -186,7 +186,7 @@ appear in source, logs, fixtures or examples.
   a relevant emoji. Project-authored YAML uses `.yaml` (managed/tool-required
   filenames are exempt).
 - `make check-spelling`, `check-format`, `check-yaml-ext`, `check-docs`,
-  `check-file-length`, `check-inline-programs`, `check-platforms`, `vet`,
+  `check-file-length`, `check-inline-programs`, `check-line-length`, `check-platforms`, `vet`,
   `test` and `coverage-gate` are the gates; `gofmt` is mandatory.
 - Agents MUST NOT merge, squash, rebase or push to `main`. Merge authority
   rests with the maintainer.

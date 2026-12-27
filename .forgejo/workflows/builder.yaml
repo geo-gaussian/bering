@@ -36,6 +36,8 @@ jobs:
         run: make check-file-length
       - name: Check inline programs
         run: make check-inline-programs
+      - name: Check line lengths
+        run: make check-line-length
       - name: Check platform builds
         run: make check-platforms
       - name: Vet

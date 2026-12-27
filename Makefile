@@ -2,7 +2,10 @@ BINARY     := bering
 MODULE     := github.com/geo-gaussian/bering
 DESTDIR    ?= /usr/local/bin
 
-.PHONY: build clean docs install uninstall vet format check-format check-yaml-ext check-docs check-file-length check-inline-programs check-platforms check-spelling test coverage coverage-gate coverage-report tidy check-pr-size
+.PHONY: build clean docs install uninstall vet format check-format check-yaml-ext
+.PHONY: check-docs check-file-length check-inline-programs check-line-length
+.PHONY: check-platforms check-spelling test coverage coverage-gate coverage-report
+.PHONY: tidy check-pr-size
 
 build:
 	@scripts/build.sh "$(MODULE)" "bin/$(BINARY)"
@@ -42,6 +45,9 @@ check-file-length:
 
 check-inline-programs:
 	@scripts/quality-checks/inline-programs.sh
+
+check-line-length:
+	@scripts/quality-checks/line-lengths.sh
 
 check-platforms:
 	@scripts/quality-checks/platform-build.sh
