@@ -1,8 +1,8 @@
 # 🗃️ Data Model: Stage 1 — PostgreSQL Declarative Core and HCL
 
 **Feature**: `001-pg-declarative-core` | **Spec**: [spec.md](./spec.md) |
-**Plan**: [plan.md](./plan.md) | **Contracts**: added in the next planning
-layer
+**Plan**: [plan.md](./plan.md) |
+**Contracts**: [contracts/](./contracts/)
 
 ## 🎯 Purpose
 

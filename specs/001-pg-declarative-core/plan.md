@@ -144,20 +144,20 @@ confusion:
 
 1. **Bering HCL v1 language** (BRNG-003): language specification, loader,
    variables/locals/`for_each`, references, diagnostics, canonical formatting
-   and golden fixtures. The HCL language contract follows in the next planning
-   layer.
+   and golden fixtures. See [contracts/hcl-language.md](./contracts/hcl-language.md).
 2. **Engine boundary and CLI foundation** (BRNG-004): registry, operation
    contracts, capability traits, schema commands, fully qualified command
-   names, cross-platform build hooks and redaction. The engine and CLI contracts
-   follow in the next planning layer.
+   names, cross-platform build hooks and redaction. See
+   [contracts/engine.md](./contracts/engine.md) and
+   [contracts/cli.md](./contracts/cli.md).
 3. **PostgreSQL inspection and types** (BRNG-005): pgx connection, read-only
    catalog queries, generic type parser/model, sequences/extensions, PostGIS
-   types/indexes, canonical HCL rendering. See [data-model.md](./data-model.md);
-   the PostgreSQL inspection contract follows in the next planning layer.
+   types/indexes, canonical HCL rendering. See
+   [contracts/postgres-inspection.md](./contracts/postgres-inspection.md) and
+   [data-model.md](./data-model.md).
 4. **Verification and Stage exit** (BRNG-006): golden fixture harness,
    PostGIS/PostgreSQL integration setup, FreeBSD VM and Windows checks, Stage
-   1 documentation and exit evidence. The quickstart validation guide follows in
-   the next planning layer.
+   1 documentation and exit evidence. See [quickstart.md](./quickstart.md).
 
 ## ✅ Post-Design Constitution Re-check
 
@@ -190,7 +190,9 @@ The design preserves all principles above. Key checks:
 - [spec.md](./spec.md)
 - [research.md](./research.md)
 - [data-model.md](./data-model.md)
+- [contracts/cli.md](./contracts/cli.md)
+- [contracts/engine.md](./contracts/engine.md)
+- [contracts/hcl-language.md](./contracts/hcl-language.md)
+- [contracts/postgres-inspection.md](./contracts/postgres-inspection.md)
+- [quickstart.md](./quickstart.md)
 - [BRD.md](../../BRD.md) and [ARCHITECTURE.md](../../ARCHITECTURE.md)
-
-The CLI, engine, HCL language and PostgreSQL inspection contracts and the
-quickstart validation guide follow in the next planning layer.
