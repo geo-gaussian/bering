@@ -102,7 +102,7 @@ formatted deterministically with source-located diagnostics.
 **Independent Test**: format and validate fixture directories, checking
 canonical output, idempotence and diagnostics with file/line/column.
 
-- [ ] T008 [P] [US1] Author the reviewed Bering HCL v1 language specification in
+- [x] T008 [P] [US1] Author the reviewed Bering HCL v1 language specification in
       `docs/bering-hcl-v1.md` covering grammar, block vocabulary, type syntax,
       references, expressions and function table, diagnostics, canonical
       formatting and versioning; link it from `docs/index.md` and `README.md`
