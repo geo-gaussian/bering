@@ -25,3 +25,16 @@ PostGIS
 vhosts
 JetStream
 RabbitMQ
+unconvertible
+atttypid
+atttypmod
+brin
+opclass
+hclwrite
+zclconf
+jackc
+testdb
+deptype
+pg_catalog
+relkind
+pg_depend
