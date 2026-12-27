@@ -141,7 +141,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       `Sequence.data_type`, `Sequence.owned_by`, `Extension.name`,
       `Extension.version`, `EnumType.values`; FR-101, FR-104, FR-108, FR-109;
       epic #5; depends on T003, T004, T005, T012)
-- [ ] T014 [US1] Implement comment-preserving canonical formatting in
+- [x] T014 [US1] Implement comment-preserving canonical formatting in
       `pkg/hcl/format.go` with idempotence and LF/CRLF golden fixtures under
       `pkg/hcl/testdata/format/` (FR-106, FR-111, SC-102, SC-104; epic #3;
       depends on T009)

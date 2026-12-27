@@ -23,6 +23,7 @@ code.
 | `github.com/apparentlymart/go-textseg/v15` | v15.0.0 | MIT |
 | `github.com/apparentlymart/go-textseg/v17` | v17.0.1 | MIT |
 | `github.com/cpuguy83/go-md2man/v2` | v2.0.6 | MIT |
+| `github.com/google/go-cmp` | v0.6.0 | BSD-3-Clause |
 | `github.com/inconshreveable/mousetrap` | v1.1.0 | Apache-2.0 |
 | `github.com/jackc/pgpassfile` | v1.0.0 | MIT |
 | `github.com/jackc/pgservicefile` | v0.0.0-20240606120523-5a60cdf6a761 | MIT |
