@@ -26,6 +26,14 @@ BEGIN { inside_raw = 0; start = 0; raw = "" }
 	}
 	raw = raw "\n" line
 }
+BEGIN {
+	build_pattern = "^[[:space:]]*(#!|FROM[[:space:]]|RUN[[:space:]]|COPY[[:space:]]|ADD[[:space:]]|"
+	build_pattern = build_pattern "ENV[[:space:]]|EXPOSE[[:space:]]|WORKDIR[[:space:]]|USER[[:space:]]|"
+	build_pattern = build_pattern "SHELL[[:space:]]|LABEL[[:space:]]|MAINTAINER[[:space:]]|ENTRYPOINT[[:space:]]|"
+	build_pattern = build_pattern "CMD[[:space:]]|VOLUME[[:space:]]|STOPSIGNAL[[:space:]]|HEALTHCHECK[[:space:]]|"
+	build_pattern = build_pattern "ARG[[:space:]]|ONBUILD[[:space:]]|set -e[[:space:]]*$|exec[[:space:]]|"
+	build_pattern = build_pattern "\\/bin\\/|\\/usr\\/[^\\/]*\\/)"
+}
 function check_raw(file, line_number, content, parts, total, part, line) {
 	if (content !~ /\n/) {
 		return
@@ -33,7 +41,7 @@ function check_raw(file, line_number, content, parts, total, part, line) {
 	total = split(content, parts, "\n")
 	for (part = 1; part <= total; part++) {
 		line = parts[part]
-		if (line ~ /^[[:space:]]*(#!|FROM[[:space:]]|RUN[[:space:]]|COPY[[:space:]]|ADD[[:space:]]|ENV[[:space:]]|EXPOSE[[:space:]]|WORKDIR[[:space:]]|USER[[:space:]]|SHELL[[:space:]]|LABEL[[:space:]]|MAINTAINER[[:space:]]|ENTRYPOINT[[:space:]]|CMD[[:space:]]|VOLUME[[:space:]]|STOPSIGNAL[[:space:]]|HEALTHCHECK[[:space:]]|ARG[[:space:]]|ONBUILD[[:space:]]|set -e[[:space:]]*$|exec[[:space:]]|\/bin\/|\/usr\/[^\/]*\/)/) {
+		if (line ~ build_pattern) {
 			printf "FAIL: %s:%d: multi-line program/build text must live in a file (testdata or template)\n", file, line_number
 			return
 		}

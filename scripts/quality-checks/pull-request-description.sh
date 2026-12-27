@@ -202,9 +202,11 @@ elif ! printf '%s\n' "$task_value" | grep -E -q '^(T[0-9]+|none \([^()]+\))[[:sp
 	fail "Task line must be TNNN or none (reason)"
 fi
 
+requirement_pattern='^(none( \([^()]+\))?|(FR|NFR|SC|US)-?[0-9]+'
+requirement_pattern="$requirement_pattern(, (FR|NFR|SC|US)-?[0-9]+)*)[[:space:]]*$"
 if [ "$req_count" -ne 1 ]; then
 	fail "body must contain exactly one 'Requirements: ...' line (found $req_count)"
-elif ! printf '%s\n' "$req_value" | grep -E -q '^(none( \([^()]+\))?|(FR|NFR|SC|US)-?[0-9]+(, (FR|NFR|SC|US)-?[0-9]+)*)[[:space:]]*$'; then
+elif ! printf '%s\n' "$req_value" | grep -E -q "$requirement_pattern"; then
 	fail "Requirements line must list FR/NFR/SC/US IDs or none (reason)"
 fi
 
