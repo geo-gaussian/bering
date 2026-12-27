@@ -43,8 +43,9 @@ schemas on FreeBSD and Windows.
   operator classes.
 - **FR-105**: `bering schema inspect` MUST render inspected state as canonical,
   deterministic HCL, suitable for round-trip inspection.
-- **FR-106**: `bering schema fmt` (or equivalent) MUST format and validate HCL
-  with actionable diagnostics.
+- **FR-106**: `bering schema format` MUST format and validate HCL with
+  actionable diagnostics. CLI commands and flags MUST use descriptive full
+  words rather than abbreviations (for example `format`, not `fmt`).
 - **FR-107**: The binary MUST build and run on FreeBSD (`amd64`, `arm64`) and
   Windows (`amd64`, `arm64`), with Linux and macOS supported.
 - **FR-108**: The PostgreSQL engine MUST inspect, render and validate sequences
@@ -63,7 +64,8 @@ schemas on FreeBSD and Windows.
   metadata annotations.
 - **FR-111**: The language and tooling MUST prioritise ergonomics: consistent
   naming, low repetition, clear references, predictable canonical formatting
-  and high-quality source-located diagnostics designed together.
+  and high-quality source-located diagnostics designed together. Commands and
+  flags MUST use fluent, descriptive full words rather than abbreviations.
 - **SC-101**: A representative PostgreSQL schema covering Stage 1 objects
   round-trips through inspect → HCL → inspect without semantic loss.
 - **SC-102**: The schema fixtures parse and render deterministically across

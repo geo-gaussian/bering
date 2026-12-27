@@ -27,7 +27,7 @@ jobs:
       - name: Check spelling
         run: make check-spelling
       - name: Check formatting
-        run: make check-fmt
+        run: make check-format
       - name: Check YAML extensions
         run: make check-yaml-ext
       - name: Check documentation links

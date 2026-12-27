@@ -10,7 +10,7 @@ integration.
 
 ```sh
 make check-spelling
-make check-fmt
+make check-format
 make check-yaml-ext
 make check-docs
 make check-file-length

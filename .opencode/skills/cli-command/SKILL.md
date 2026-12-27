@@ -45,5 +45,5 @@ Load the `pull-request-lifecycle` skill for ticket, branch and PR rules.
 3. `make docs` regenerates `docs/cli-reference.md` and man pages from command
    metadata. Never hand-edit generated reference content; update
    documentation when command behaviour changes.
-4. Run `make vet check-fmt check-docs check-yaml-ext check-inline-programs
+4. Run `make vet check-format check-docs check-yaml-ext check-inline-programs
    check-file-length check-platforms test coverage-gate` as applicable.
