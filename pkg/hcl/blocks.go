@@ -36,6 +36,7 @@ type BlockDecoder interface {
 // decoder.
 type BlockContext struct {
 	File        string
+	Source      []byte
 	EvalContext *hcl.EvalContext
 	HasEach     bool
 	EachKey     cty.Value
@@ -164,8 +165,10 @@ func (r *BlockRegistry) DecodeFiles(files []ParsedFile, evaluated *EvalResult) *
 		Variables: anyMap(variables),
 		Locals:    anyMap(locals),
 	}
+	sources := make(map[string][]byte, len(files))
 	for _, file := range files {
 		directory.Files = append(directory.Files, file.Path)
+		sources[file.Path] = file.Source
 	}
 	for _, block := range expanded {
 		if _, reserved := reservedBlocks[block.Block.Type]; reserved {
@@ -173,6 +176,7 @@ func (r *BlockRegistry) DecodeFiles(files []ParsedFile, evaluated *EvalResult) *
 		}
 		context := BlockContext{
 			File:        block.File,
+			Source:      sources[block.File],
 			EvalContext: block.EvalContext,
 			HasEach:     block.HasEach,
 			EachKey:     block.EachKey,
