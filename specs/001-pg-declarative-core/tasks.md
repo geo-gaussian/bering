@@ -120,7 +120,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       table in `pkg/hcl/eval.go`, `pkg/hcl/functions.go` with tests
       (`data-model.md` `SchemaDirectory`; FR-102, FR-111; epic #3; depends on
       T009)
-- [ ] T011 [US1] Implement deterministic `for_each` block expansion with
+- [x] T011 [US1] Implement deterministic `for_each` block expansion with
       `each.key`/`each.value`, duplicate-name diagnostics and map/list ordering
       in `pkg/hcl/foreach.go` with golden fixtures
       `pkg/hcl/testdata/foreach/` (FR-102, SC-102; epic #3; depends on T010)
