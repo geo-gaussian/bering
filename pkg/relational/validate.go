@@ -54,3 +54,27 @@ func validateOptionalExpression(field, value string) error {
 	}
 	return nil
 }
+
+func validateRequiredExpression(field, value string) error {
+	if strings.TrimSpace(value) == "" {
+		return invalid("%s must not be empty", field)
+	}
+	return nil
+}
+
+func validateNameList(field string, values []string) error {
+	if len(values) == 0 {
+		return invalid("%s must not be empty", field)
+	}
+	seen := make(map[string]struct{}, len(values))
+	for n, value := range values {
+		if err := validateName(fmt.Sprintf("%s[%d]", field, n), value); err != nil {
+			return err
+		}
+		if _, duplicate := seen[value]; duplicate {
+			return invalid("%s[%d] duplicates %q", field, n, value)
+		}
+		seen[value] = struct{}{}
+	}
+	return nil
+}
