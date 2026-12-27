@@ -35,7 +35,7 @@ boundary and CLI safety primitives that every user story needs.
 
 **⚠️ Critical**: No user story work starts until this phase is complete.
 
-- [ ] T002 Implement the engine-neutral schema graph, stable object addresses
+- [x] T002 Implement the engine-neutral schema graph, stable object addresses
       and deterministic diagnostic ordering in `pkg/schema/address.go`,
       `pkg/schema/diagnostic.go`, `pkg/schema/container.go` with tests
       (`data-model.md` Object Address, `Diagnostic.severity`, `Diagnostic.file`,
