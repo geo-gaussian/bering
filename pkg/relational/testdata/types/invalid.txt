@@ -1,0 +1,36 @@
+# Invalid type expressions
+
+   
+integer[3]
+integer[
+integer]
+[]
+[1]
+varchar()
+varchar(1,)
+varchar(,1)
+varchar(1
+varchar(1))
+schema..type
+a.b.c
+.type
+schema.
+"unterminated
+"unterminated(1)
+type(
+type(1) other(2)
+123type
+type-name
+type(1,,2)
+type("unterminated)
+type(1))
+type((1)
+""
+1schema.type
+sch-ema.type
+"a"x.type
+"".type
+1type(1)
+type(1) 1bad
+"a"b
+(1)

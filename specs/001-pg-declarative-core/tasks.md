@@ -69,7 +69,7 @@ boundary and CLI safety primitives that every user story needs.
       `Extension.name`, `Extension.version`, `Extension.comment`,
       `EnumType.schema`, `EnumType.name`, `EnumType.values`, `EnumType.comment`;
       FR-104, FR-108, FR-109; epic #5; depends on T002)
-- [ ] T005 [P] Implement the generic type grammar parser and canonical renderer
+- [x] T005 [P] Implement the generic type grammar parser and canonical renderer
       in `pkg/relational/typeparse.go` with golden fixtures under
       `pkg/relational/testdata/types/` (`data-model.md` `TypeRef.name`,
       `TypeRef.schema`, `TypeRef.modifiers`, `TypeRef.array_dimensions`;
