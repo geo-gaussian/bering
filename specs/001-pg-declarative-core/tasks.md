@@ -115,7 +115,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       `Diagnostic.severity`, `Diagnostic.file`, `Diagnostic.range`,
       `Diagnostic.message`, `Diagnostic.hint`; FR-101, FR-102, FR-111; epic #3;
       depends on T002)
-- [ ] T010 [US1] Implement variable evaluation (defaults and `--var`
+- [x] T010 [US1] Implement variable evaluation (defaults and `--var`
       overrides), `locals`, expression evaluation and the curated function
       table in `pkg/hcl/eval.go`, `pkg/hcl/functions.go` with tests
       (`data-model.md` `SchemaDirectory`; FR-102, FR-111; epic #3; depends on
