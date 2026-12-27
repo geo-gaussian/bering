@@ -19,7 +19,7 @@ added lines guide; a ticket stays open until the whole task is complete.
 
 **Purpose**: Add dependencies and licence records every later task builds on.
 
-- [ ] T001 Add HCL v2, go-cty and pgx/v5 dependencies and record third-party
+- [x] T001 Add HCL v2, go-cty and pgx/v5 dependencies and record third-party
       licences in `go.mod`, `go.sum`, `THIRD_PARTY_NOTICES.md` and
       `.cspell/project-terms.txt` (FR-101, FR-104, NFR-104; epic #4; no
       dependencies)
