@@ -84,7 +84,7 @@ boundary and CLI safety primitives that every user story needs.
       `Capabilities.eventually_consistent`, `Capabilities.retry_safe`,
       `Capabilities.inspect_complete`, `Capabilities.destructive_changes`,
       operation contracts; FR-103; epic #4; depends on T001)
-- [ ] T007 [P] Implement structured CLI errors, exit status and credential
+- [x] T007 [P] Implement structured CLI errors, exit status and credential
       redaction in `command/errors.go`, `command/redact.go`,
       `command/root.go` with tests (FR-103, FR-107, FR-111; epic #4; depends on
       T001)

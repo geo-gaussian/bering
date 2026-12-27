@@ -42,8 +42,8 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 	root.SetErr(stderr)
 	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
-		fmt.Fprintln(stderr, "Error:", err)
-		return 1
+		fmt.Fprintln(stderr, "Error:", RedactText(err.Error()))
+		return ExitCode(err)
 	}
 	return 0
 }
