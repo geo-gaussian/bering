@@ -1,0 +1,3 @@
+# Files that exceed the standard source limit, recorded as path and maximum
+# line count. New code must stay within the limits; stale entries must be
+# removed.
