@@ -94,16 +94,7 @@ func TestExpandFilesListFixture(t *testing.T) {
 }
 
 func TestExpandSetAndNonForEach(t *testing.T) {
-	parsed, diagnostics := ParseFile("set.hcl", []byte(`
-dynamic "item" {
-  for_each = var.items
-  name     = each.key
-}
-plain "static" {}
-`))
-	if len(diagnostics) != 0 {
-		t.Fatalf("ParseFile() diagnostics = %#v", diagnostics)
-	}
+	parsed := parseFixture(t, "set.hcl")
 	items := cty.SetVal([]cty.Value{cty.StringVal("z"), cty.StringVal("a")})
 	expanded, diagnostics := ExpandFiles([]ParsedFile{parsed}, map[string]cty.Value{"items": items}, nil)
 	if len(diagnostics) != 0 {
@@ -144,18 +135,18 @@ func TestExpandEmptyAndDuplicates(t *testing.T) {
 }
 
 func TestExpandDuplicateAcrossFilesAndNoName(t *testing.T) {
-	first, _ := ParseFile("a.hcl", []byte("dynamic \"x\" {\n  for_each = [\"a\"]\n  name = \"same\"\n}\n"))
-	second, _ := ParseFile("b.hcl", []byte("dynamic \"x\" {\n  for_each = [\"a\"]\n  name = \"same\"\n}\n"))
+	first := parseFixture(t, "duplicates/a.hcl")
+	second := parseFixture(t, "duplicates/b.hcl")
 	expanded, diagnostics := ExpandFiles([]ParsedFile{first, second}, nil, nil)
 	if len(expanded) != 1 || len(diagnostics) == 0 {
 		t.Fatalf("cross-file duplicate = %d blocks, %#v", len(expanded), diagnostics)
 	}
-	noName, _ := ParseFile("c.hcl", []byte("dynamic \"label\" {\n  for_each = [\"a\", \"b\"]\n}\n"))
+	noName := parseFixture(t, "duplicates/c.hcl")
 	expanded, diagnostics = ExpandBlocks(noName.Body.Blocks, nil, noName.Path)
 	if len(expanded) != 1 || len(diagnostics) == 0 || !strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "label"`) {
 		t.Fatalf("no-name duplicate = %d blocks, %#v", len(expanded), diagnostics)
 	}
-	noLabel, _ := ParseFile("d.hcl", []byte("dynamic {\n  for_each = [\"a\", \"b\"]\n}\n"))
+	noLabel := parseFixture(t, "duplicates/d.hcl")
 	expanded, diagnostics = ExpandBlocks(noLabel.Body.Blocks, nil, noLabel.Path)
 	if len(expanded) != 1 || len(diagnostics) == 0 || !strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "dynamic"`) {
 		t.Fatalf("no-label duplicate = %d blocks, %#v", len(expanded), diagnostics)
@@ -163,25 +154,19 @@ func TestExpandDuplicateAcrossFilesAndNoName(t *testing.T) {
 }
 
 func TestExpandErrors(t *testing.T) {
-	cases := []struct {
-		name   string
-		source string
-	}{
-		{name: "eval error", source: `dynamic "x" { for_each = local.missing }`},
-		{name: "null collection", source: `dynamic "x" { for_each = null }`},
-		{name: "wrong type", source: `dynamic "x" { for_each = "text" }`},
-		{name: "null list item", source: `dynamic "x" { for_each = ["a", null] }`},
-		{name: "null map item", source: `dynamic "x" { for_each = { a = null } }`},
-		{name: "null set item", source: `dynamic "x" { for_each = var.set }`},
-		{name: "invalid name eval", source: "dynamic \"x\" {\n  for_each = [\"a\"]\n  name = local.missing\n}"},
-		{name: "non-string name", source: "dynamic \"x\" {\n  for_each = [\"a\"]\n  name = 5\n}"},
+	cases := []string{
+		"errors/eval_error.hcl",
+		"errors/null_collection.hcl",
+		"errors/wrong_type.hcl",
+		"errors/null_list_item.hcl",
+		"errors/null_map_item.hcl",
+		"errors/null_set_item.hcl",
+		"errors/invalid_name_eval.hcl",
+		"errors/non_string_name.hcl",
 	}
-	for _, testCase := range cases {
-		t.Run(testCase.name, func(t *testing.T) {
-			parsed, diagnostics := ParseFile("error.hcl", []byte(testCase.source))
-			if len(diagnostics) != 0 {
-				t.Fatalf("ParseFile() diagnostics = %#v", diagnostics)
-			}
+	for _, fixture := range cases {
+		t.Run(fixture, func(t *testing.T) {
+			parsed := parseFixture(t, fixture)
 			variables := map[string]cty.Value{
 				"set": cty.SetVal([]cty.Value{cty.NullVal(cty.String)}),
 			}
