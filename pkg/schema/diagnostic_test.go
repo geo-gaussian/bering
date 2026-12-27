@@ -22,7 +22,10 @@ func TestDiagnosticString(t *testing.T) {
 }
 
 func TestSortDiagnosticsDeterministic(t *testing.T) {
-	base := func(severity Severity, file string, startLine, startColumn, endLine, endColumn int, message, hint string) Diagnostic {
+	base := func(
+		severity Severity, file string, startLine, startColumn, endLine, endColumn int,
+		message, hint string,
+	) Diagnostic {
 		return Diagnostic{
 			Severity: severity,
 			File:     file,

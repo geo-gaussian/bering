@@ -157,9 +157,14 @@ while IFS="$(printf '\t')" read -r added_field deleted path || [ -n "${path:-}" 
 done <"$tmp/numstat"
 
 if [ "$files" -gt "$FILE_LIMIT" ] || [ "$added" -gt "$LINE_LIMIT" ]; then
-	printf 'FAIL: pull request size is too large: changed files %s (limit %s), added lines %s (limit %s), excluding fixtures under testdata/. Split this work into smaller tickets or stacked pull requests.\n' \
-		"$files" "$FILE_LIMIT" "$added" "$LINE_LIMIT" >&2
+	printf 'FAIL: pull request size is too large: changed files %s (limit %s),\n' \
+		"$files" "$FILE_LIMIT" >&2
+	printf 'added lines %s (limit %s), excluding fixtures under testdata/.\n' \
+		"$added" "$LINE_LIMIT" >&2
+	printf 'Split this work into smaller tickets or stacked pull requests.\n' >&2
 	exit 1
 fi
-printf 'PASS: pull request size is within limits: changed files %s (limit %s), added lines %s (limit %s), excluding fixtures under testdata/.\n' \
-	"$files" "$FILE_LIMIT" "$added" "$LINE_LIMIT"
+printf 'PASS: pull request size within limits: changed files %s (limit %s),\n' \
+	"$files" "$FILE_LIMIT"
+printf 'added lines %s (limit %s), excluding fixtures under testdata/.\n' \
+	"$added" "$LINE_LIMIT"
