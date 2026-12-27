@@ -1,0 +1,57 @@
+name: Bering CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: geo-gaussian
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - name: Install spelling dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check spelling
+        run: make check-spelling
+      - name: Check formatting
+        run: make check-fmt
+      - name: Check YAML extensions
+        run: make check-yaml-ext
+      - name: Check documentation links
+        run: make check-docs
+      - name: Check file lengths
+        run: make check-file-length
+      - name: Check inline programs
+        run: make check-inline-programs
+      - name: Check platform builds
+        run: make check-platforms
+      - name: Vet
+        run: make vet
+
+  test:
+    name: Test
+    runs-on: geo-gaussian
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Download dependencies
+        run: go mod download
+      - name: Run tests with the per-package coverage gate
+        run: make coverage-gate

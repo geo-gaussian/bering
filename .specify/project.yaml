@@ -1,0 +1,6 @@
+# Repository ticket key used in issue, pull request and commit titles.
+ticket-key: BRNG
+# Reserved for the initial repository scaffolding; retired once Stage 1 starts.
+bootstrap-ticket: BRNG-000
+# Prefix accepted only for Dependabot-authored dependency updates.
+dependabot-prefix: BRNGDU

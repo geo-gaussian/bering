@@ -1,0 +1,82 @@
+# 🛠️ Development Guide
+
+## 🧰 Setup
+
+Requires Go 1.26+, Node.js 24+, pnpm 12+ and POSIX `sh`. Spec Kit managed
+assets live under `.specify/` and are initialised with the `opencode`
+integration.
+
+## ✅ Checks
+
+```sh
+make check-spelling
+make check-fmt
+make check-yaml-ext
+make check-docs
+make check-file-length
+make check-inline-programs
+make check-platforms
+make vet
+make test
+make coverage-gate
+```
+
+- `make docs` regenerates `docs/cli-reference.md` and man pages from the
+  Cobra command tree.
+- `make coverage-gate` enforces 100% statement coverage per included package
+  (main packages and generated code excluded).
+- `make check-platforms` cross-compiles FreeBSD (primary), Windows, Linux and
+  macOS targets.
+
+## 🧭 Spec-Driven Work
+
+1. Read the Stage in [BRD.md](./BRD.md) and the constitution.
+2. Use `/speckit.specify` and review the specification.
+3. Use `/speckit.clarify` when requirements are ambiguous.
+4. Use `/speckit.plan`, review the plan, then `/speckit.tasks` and review the
+   task list.
+5. Implement via `/speckit.implement`, one ticket per task.
+
+Spec Kit assets (`.specify/templates/`, `.specify/scripts/`,
+`.specify/workflows/`, `.specify/integrations/` and `.opencode/commands/`) are
+managed; keep project customisations in project-owned paths. Feature
+directories use sequential numbering under `specs/NNN-name/`. Spec Kit
+"Phase" labels inside `plan.md`/`tasks.md` are internal and distinct from BRD
+Stages.
+
+## 📬 Pull Request Lifecycle
+
+1. Create or cite the ticket; create a branch `brng-<issue>/<short-slug>`.
+2. Implement, test and run relevant checks locally.
+3. Push and open a draft PR using the template with `Task:`,
+   `Requirements:`, `Closes`/`Refs`, Summary, Testing and Impact sections.
+4. Tick Testing items as verification completes; audit documentation for
+   relevance, currency and consistency.
+5. Mark ready only when all checks pass. Tests and engine changes run unit
+   tests, coverage, cross-platform builds and PostgreSQL integration tests
+   where available.
+6. If review requests changes, return the PR to draft before editing.
+7. Never merge, squash, rebase or push to `main`.
+
+## 📝 Documentation Style
+
+- British English; emoji headings at levels 1–3.
+- Relative links for repository documents; keep generated CLI reference in
+  sync with `make docs`.
+- Never state unverified behaviour as supported.
+
+## 🪝 Optional Git Hook
+
+Install the pre-commit hook with `ln -s ../../.githooks/pre-commit
+.git/hooks/pre-commit` (or `git config core.hooksPath .githooks`).
+
+## 🧾 Templates
+
+Issue and PR templates live under `.github/`. Keep their sections and
+checklists intact; do not manually wrap issue or PR prose to a fixed width.
+
+## 🚀 Releases
+
+Release builds are pure Go (`CGO_ENABLED=0`), FreeBSD first (`amd64`, `arm64`)
+with Windows, Linux and macOS targets. Version metadata is injected via
+ldflags in `scripts/build.sh`.

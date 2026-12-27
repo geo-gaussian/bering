@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+echo "Checking spelling, Go formatting, YAML extensions, Markdown links, file lengths, inline programs, platform builds, vet, and tests..."
+make check-spelling
+make check-fmt
+make check-yaml-ext
+make check-docs
+make check-file-length
+make check-inline-programs
+make check-platforms
+make vet
+make test
