@@ -3,6 +3,7 @@ package hcl
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"sort"
 
 	"github.com/geo-gaussian/bering/pkg/engine"
@@ -194,20 +195,8 @@ func anyMap(values map[string]cty.Value) map[string]any {
 	return converted
 }
 
+var blockKindPattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+
 func validBlockKind(kind string) bool {
-	if kind == "" {
-		return false
-	}
-	for i, r := range kind {
-		if i == 0 {
-			if r < 'a' || r > 'z' {
-				return false
-			}
-			continue
-		}
-		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '_' {
-			return false
-		}
-	}
-	return true
+	return blockKindPattern.MatchString(kind)
 }
