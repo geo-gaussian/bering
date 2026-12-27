@@ -20,7 +20,9 @@ func TestTypeRefValidate(t *testing.T) {
 		typeRef TypeRef
 		valid   bool
 	}{
-		{name: "valid qualified", typeRef: TypeRef{Name: "geometry", Schema: "gis", Modifiers: []string{"PointZ", "4326"}, ArrayDimensions: 1}, valid: true},
+		{name: "valid qualified", typeRef: TypeRef{
+			Name: "geometry", Schema: "gis", Modifiers: []string{"PointZ", "4326"}, ArrayDimensions: 1,
+		}, valid: true},
 		{name: "valid multi-word", typeRef: TypeRef{Name: "timestamp with time zone"}, valid: true},
 		{name: "empty name", typeRef: TypeRef{Name: ""}},
 		{name: "invalid schema", typeRef: TypeRef{Name: "integer", Schema: " bad"}},
@@ -70,7 +72,9 @@ func TestIdentityAndColumnValidate(t *testing.T) {
 		column Column
 	}{
 		{name: "plain nullable", column: Column{Name: "name", Type: TypeRef{Name: "text"}, Nullable: true}},
-		{name: "identity", column: Column{Name: "id", Type: TypeRef{Name: "bigint"}, Identity: &Identity{Kind: IdentityAlways}}},
+		{name: "identity", column: Column{
+			Name: "id", Type: TypeRef{Name: "bigint"}, Identity: &Identity{Kind: IdentityAlways},
+		}},
 		{name: "serial", column: Column{Name: "id", Type: TypeRef{Name: "integer"}, Serial: SerialNormal}},
 		{name: "serial big", column: Column{Name: "id", Type: TypeRef{Name: "bigint"}, Serial: SerialBig}},
 		{name: "serial small", column: Column{Name: "id", Type: TypeRef{Name: "smallint"}, Serial: SerialSmall}},
@@ -89,12 +93,21 @@ func TestIdentityAndColumnValidate(t *testing.T) {
 		{name: "empty name", column: Column{Name: "", Type: validType()}},
 		{name: "invalid type", column: Column{Name: "id", Type: TypeRef{Name: ""}}},
 		{name: "blank default", column: Column{Name: "id", Type: validType(), Default: "   "}},
-		{name: "identity and serial", column: Column{Name: "id", Type: validType(), Identity: &Identity{Kind: IdentityAlways}, Serial: SerialNormal}},
+		{name: "identity and serial", column: Column{
+			Name: "id", Type: validType(), Identity: &Identity{Kind: IdentityAlways}, Serial: SerialNormal,
+		}},
 		{name: "identity invalid", column: Column{Name: "id", Type: validType(), Identity: &Identity{Kind: "bad"}}},
-		{name: "identity array", column: Column{Name: "id", Type: TypeRef{Name: "integer", ArrayDimensions: 1}, Identity: &Identity{Kind: IdentityAlways}}},
-		{name: "identity text", column: Column{Name: "id", Type: TypeRef{Name: "text"}, Identity: &Identity{Kind: IdentityAlways}}},
+		{name: "identity array", column: Column{
+			Name: "id", Type: TypeRef{Name: "integer", ArrayDimensions: 1},
+			Identity: &Identity{Kind: IdentityAlways},
+		}},
+		{name: "identity text", column: Column{
+			Name: "id", Type: TypeRef{Name: "text"}, Identity: &Identity{Kind: IdentityAlways},
+		}},
 		{name: "serial invalid", column: Column{Name: "id", Type: validType(), Serial: "huge"}},
-		{name: "serial array", column: Column{Name: "id", Type: TypeRef{Name: "integer", ArrayDimensions: 1}, Serial: SerialNormal}},
+		{name: "serial array", column: Column{
+			Name: "id", Type: TypeRef{Name: "integer", ArrayDimensions: 1}, Serial: SerialNormal,
+		}},
 		{name: "serial text", column: Column{Name: "id", Type: TypeRef{Name: "text"}, Serial: SerialNormal}},
 	}
 	for _, testCase := range invalidColumns {
@@ -150,8 +163,10 @@ func TestConstraintValidate(t *testing.T) {
 		{Name: "fk", Schema: "public", Table: "users", Columns: nil, RefColumns: []string{"id"}},
 		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"}, RefColumns: []string{"id", "other"}},
 		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"}, RefColumns: nil},
-		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"}, RefColumns: []string{"id"}, OnDelete: "explode"},
-		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"}, RefColumns: []string{"id"}, OnUpdate: "explode"},
+		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"},
+			RefColumns: []string{"id"}, OnDelete: "explode"},
+		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"},
+			RefColumns: []string{"id"}, OnUpdate: "explode"},
 		{Name: "fk", Schema: "public", Table: "users", Columns: []string{"id"}, RefColumns: []string{"id"}, Match: "regex"},
 	}
 	for n, foreignKey := range invalidForeignKeys {

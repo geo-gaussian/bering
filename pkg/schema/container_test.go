@@ -48,7 +48,8 @@ func TestSchemaDirectoryAddFindAndSort(t *testing.T) {
 		t.Fatal("Find(missing) unexpectedly found an object")
 	}
 	sorted := directory.SortedObjects()
-	if len(sorted) != 2 || sorted[0].Address().String() != "table.accounts" || sorted[1].Address().String() != "table.users" {
+	if len(sorted) != 2 || sorted[0].Address().String() != "table.accounts" ||
+		sorted[1].Address().String() != "table.users" {
 		t.Fatalf("SortedObjects() = %#v", sorted)
 	}
 	directory.Objects = append([]Object{nil}, directory.Objects...)

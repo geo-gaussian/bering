@@ -73,7 +73,9 @@ func (i Index) Validate() error {
 			if err := validateName(fmt.Sprintf("Index.entries[%d].column", n), entry.Column); err != nil {
 				return err
 			}
-		} else if err := validateOptionalExpression(fmt.Sprintf("Index.entries[%d].expression", n), entry.Expression); err != nil {
+		} else if err := validateOptionalExpression(
+			fmt.Sprintf("Index.entries[%d].expression", n), entry.Expression,
+		); err != nil {
 			return err
 		}
 		if err := validateOptionalToken(fmt.Sprintf("Index.entries[%d].opclass", n), entry.OpClass); err != nil {
