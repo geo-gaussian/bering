@@ -143,12 +143,14 @@ func TestExpandDuplicateAcrossFilesAndNoName(t *testing.T) {
 	}
 	noName := parseFixture(t, "duplicates/c.hcl")
 	expanded, diagnostics = ExpandBlocks(noName.Body.Blocks, nil, noName.Path)
-	if len(expanded) != 1 || len(diagnostics) == 0 || !strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "label"`) {
+	if len(expanded) != 1 || len(diagnostics) == 0 ||
+		!strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "label"`) {
 		t.Fatalf("no-name duplicate = %d blocks, %#v", len(expanded), diagnostics)
 	}
 	noLabel := parseFixture(t, "duplicates/d.hcl")
 	expanded, diagnostics = ExpandBlocks(noLabel.Body.Blocks, nil, noLabel.Path)
-	if len(expanded) != 1 || len(diagnostics) == 0 || !strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "dynamic"`) {
+	if len(expanded) != 1 || len(diagnostics) == 0 ||
+		!strings.Contains(diagnostics[0].Message, `duplicate generated dynamic name "dynamic"`) {
 		t.Fatalf("no-label duplicate = %d blocks, %#v", len(expanded), diagnostics)
 	}
 }
@@ -181,7 +183,9 @@ func TestExpandErrors(t *testing.T) {
 func TestContextWithEach(t *testing.T) {
 	base := NewEvalContext(map[string]cty.Value{"name": cty.StringVal("bering")}, nil)
 	ctx := ContextWithEach(base, cty.StringVal("k"), cty.StringVal("v"))
-	expr, diagnostics := hclsyntax.ParseExpression([]byte(`"${each.key}:${each.value}:${var.name}"`), "each.hcl", hcl.Pos{Line: 1, Column: 1})
+	expr, diagnostics := hclsyntax.ParseExpression(
+		[]byte(`"${each.key}:${each.value}:${var.name}"`), "each.hcl", hcl.Pos{Line: 1, Column: 1},
+	)
 	if diagnostics.HasErrors() {
 		t.Fatalf("ParseExpression() error = %v", diagnostics)
 	}

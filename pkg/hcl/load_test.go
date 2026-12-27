@@ -71,7 +71,8 @@ func TestLoadDirectoryEmpty(t *testing.T) {
 }
 
 func TestLoadDirectoryErrors(t *testing.T) {
-	if _, err := LoadDirectory(filepath.Join("testdata", "missing")); err == nil || !strings.Contains(err.Error(), "read schema directory") {
+	if _, err := LoadDirectory(filepath.Join("testdata", "missing")); err == nil ||
+		!strings.Contains(err.Error(), "read schema directory") {
 		t.Fatalf("missing directory error = %v", err)
 	}
 	dir := t.TempDir()
@@ -81,7 +82,8 @@ func TestLoadDirectoryErrors(t *testing.T) {
 	original := readFile
 	readFile = func(string) ([]byte, error) { return nil, errors.New("boom") }
 	t.Cleanup(func() { readFile = original })
-	if _, err := LoadDirectory(dir); err == nil || !strings.Contains(err.Error(), "read schema file") || !strings.Contains(err.Error(), "boom") {
+	if _, err := LoadDirectory(dir); err == nil ||
+		!strings.Contains(err.Error(), "read schema file") || !strings.Contains(err.Error(), "boom") {
 		t.Fatalf("read error = %v", err)
 	}
 }

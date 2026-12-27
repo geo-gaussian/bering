@@ -134,7 +134,9 @@ func EvaluateDirectory(loaded *LoadResult, overrides map[string]string) *EvalRes
 	return result
 }
 
-func evaluateVariables(files []ParsedFile, overrides map[string]string, diagnostics *[]schema.Diagnostic) map[string]cty.Value {
+func evaluateVariables(
+	files []ParsedFile, overrides map[string]string, diagnostics *[]schema.Diagnostic,
+) map[string]cty.Value {
 	var definitions []variableDefinition
 	seen := make(map[string]struct{})
 	for _, file := range files {
@@ -174,13 +176,18 @@ func evaluateVariables(files []ParsedFile, overrides map[string]string, diagnost
 	return values
 }
 
-func evaluateVariable(definition variableDefinition, overrides map[string]string, diagnostics *[]schema.Diagnostic) (cty.Value, bool) {
+func evaluateVariable(
+	definition variableDefinition, overrides map[string]string, diagnostics *[]schema.Diagnostic,
+) (cty.Value, bool) {
 	attributes := definition.block.Body.Attributes
 	for _, name := range sortedAttributeNames(attributes) {
 		switch name {
 		case "type", "default", "description":
 		default:
-			*diagnostics = append(*diagnostics, errorDiagnostic(attributes[name].NameRange, fmt.Sprintf("unknown variable attribute %q", name)))
+			*diagnostics = append(*diagnostics, errorDiagnostic(
+				attributes[name].NameRange,
+				fmt.Sprintf("unknown variable attribute %q", name),
+			))
 		}
 	}
 	constraint := cty.DynamicPseudoType
@@ -203,7 +210,10 @@ func evaluateVariable(definition variableDefinition, overrides map[string]string
 	if raw, ok := overrides[definition.name]; ok {
 		value, err := overrideValue(raw, constraint)
 		if err != nil {
-			*diagnostics = append(*diagnostics, errorDiagnostic(definition.block.TypeRange, fmt.Sprintf("invalid value for variable %q: %v", definition.name, err)))
+			*diagnostics = append(*diagnostics, errorDiagnostic(
+				definition.block.TypeRange,
+				fmt.Sprintf("invalid value for variable %q: %v", definition.name, err),
+			))
 			return cty.NilVal, false
 		}
 		return value, true
@@ -217,14 +227,20 @@ func evaluateVariable(definition variableDefinition, overrides map[string]string
 		if !constraint.Equals(cty.DynamicPseudoType) {
 			converted, err := convert.Convert(value, constraint)
 			if err != nil {
-				*diagnostics = append(*diagnostics, errorDiagnostic(attribute.Expr.Range(), fmt.Sprintf("invalid default for variable %q: %v", definition.name, err)))
+				*diagnostics = append(*diagnostics, errorDiagnostic(
+					attribute.Expr.Range(),
+					fmt.Sprintf("invalid default for variable %q: %v", definition.name, err),
+				))
 				return cty.NilVal, false
 			}
 			value = converted
 		}
 		return value, true
 	}
-	*diagnostics = append(*diagnostics, errorDiagnostic(definition.block.TypeRange, fmt.Sprintf("variable %q requires a value", definition.name)))
+	*diagnostics = append(*diagnostics, errorDiagnostic(
+		definition.block.TypeRange,
+		fmt.Sprintf("variable %q requires a value", definition.name),
+	))
 	return cty.NilVal, false
 }
 
@@ -252,7 +268,9 @@ func parseOverrideValue(raw string) cty.Value {
 	return value
 }
 
-func evaluateLocals(files []ParsedFile, variables map[string]cty.Value, diagnostics *[]schema.Diagnostic) map[string]cty.Value {
+func evaluateLocals(
+	files []ParsedFile, variables map[string]cty.Value, diagnostics *[]schema.Diagnostic,
+) map[string]cty.Value {
 	var definitions []localDefinition
 	seen := make(map[string]struct{})
 	for _, file := range files {
@@ -270,7 +288,9 @@ func evaluateLocals(files []ParsedFile, variables map[string]cty.Value, diagnost
 					continue
 				}
 				seen[name] = struct{}{}
-				definitions = append(definitions, localDefinition{name: name, expr: attribute.Expr, rng: attribute.NameRange, file: file.Path})
+				definitions = append(definitions, localDefinition{
+					name: name, expr: attribute.Expr, rng: attribute.NameRange, file: file.Path,
+				})
 			}
 		}
 	}
@@ -299,14 +319,18 @@ func evaluateLocals(files []ParsedFile, variables map[string]cty.Value, diagnost
 			return
 		case 1:
 			definition := byName[name]
-			*diagnostics = append(*diagnostics, errorDiagnostic(definition.rng, fmt.Sprintf("cyclic local reference involving %q", name)))
+			*diagnostics = append(*diagnostics, errorDiagnostic(
+				definition.rng, fmt.Sprintf("cyclic local reference involving %q", name),
+			))
 			return
 		}
 		definition := byName[name]
 		state[name] = 1
 		for _, dependency := range dependencies[name] {
 			if _, ok := byName[dependency]; !ok {
-				*diagnostics = append(*diagnostics, errorDiagnostic(definition.rng, fmt.Sprintf("local %q references unknown local %q", name, dependency)))
+				*diagnostics = append(*diagnostics, errorDiagnostic(
+					definition.rng, fmt.Sprintf("local %q references unknown local %q", name, dependency),
+				))
 				continue
 			}
 			evaluate(dependency)

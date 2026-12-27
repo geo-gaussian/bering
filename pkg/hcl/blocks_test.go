@@ -20,7 +20,9 @@ type fakeBlockDecoder struct {
 
 func (d fakeBlockDecoder) BlockKind() string { return d.kind }
 
-func (d fakeBlockDecoder) DecodeBlock(context BlockContext, block *hclsyntax.Block) ([]schema.Object, []schema.Diagnostic) {
+func (d fakeBlockDecoder) DecodeBlock(
+	context BlockContext, block *hclsyntax.Block,
+) ([]schema.Object, []schema.Diagnostic) {
 	if d.decode != nil {
 		return d.decode(context, block)
 	}
@@ -130,10 +132,14 @@ func TestDecodeFilesAndCrossFileResolution(t *testing.T) {
 	if err != nil || resolved.Address().String() != "table.users" {
 		t.Fatalf("cross-file resolve = %#v, %v", resolved, err)
 	}
-	if _, err := result.Resolver.ResolveTraversal(testTraversal(t, "table.missing"), "table"); !errors.Is(err, ErrUnknownReference) {
+	if _, err := result.Resolver.ResolveTraversal(
+		testTraversal(t, "table.missing"), "table",
+	); !errors.Is(err, ErrUnknownReference) {
 		t.Fatalf("unknown resolve error = %v, want ErrUnknownReference", err)
 	}
-	if _, err := result.Resolver.ResolveTraversal(testTraversal(t, "schema.public"), "table"); !errors.Is(err, ErrReferenceKind) {
+	if _, err := result.Resolver.ResolveTraversal(
+		testTraversal(t, "schema.public"), "table",
+	); !errors.Is(err, ErrReferenceKind) {
 		t.Fatalf("wrong-kind resolve error = %v, want ErrReferenceKind", err)
 	}
 	if len(result.Resolver.Objects()) != 4 {
@@ -156,7 +162,9 @@ func TestDecodeFilesUnknownAndDuplicates(t *testing.T) {
 	}
 	schemaFiles := parseBlockFixture(t, "schema.hcl")
 	evaluated := Evaluate(schemaFiles, nil)
-	evaluated.Diagnostics = append(evaluated.Diagnostics, schema.Diagnostic{Severity: schema.SeverityWarning, File: "x.hcl", Message: "kept"})
+	evaluated.Diagnostics = append(evaluated.Diagnostics, schema.Diagnostic{
+		Severity: schema.SeverityWarning, File: "x.hcl", Message: "kept",
+	})
 	duplicating := fakeBlockDecoder{
 		kind: "schema",
 		decode: func(BlockContext, *hclsyntax.Block) ([]schema.Object, []schema.Diagnostic) {
@@ -176,7 +184,9 @@ func TestDecodeFilesUnknownAndDuplicates(t *testing.T) {
 	if len(dupResult.Directory.Objects) != 1 {
 		t.Fatalf("duplicate objects stored = %d, want 1", len(dupResult.Directory.Objects))
 	}
-	if !hasDiagnosticText(dupResult.Diagnostics, "duplicate schema object") || !hasDiagnosticText(dupResult.Diagnostics, "invalid schema object") || !hasDiagnosticText(dupResult.Diagnostics, "kept") {
+	if !hasDiagnosticText(dupResult.Diagnostics, "duplicate schema object") ||
+		!hasDiagnosticText(dupResult.Diagnostics, "invalid schema object") ||
+		!hasDiagnosticText(dupResult.Diagnostics, "kept") {
 		t.Fatalf("duplicate diagnostics = %#v", dupResult.Diagnostics)
 	}
 }
@@ -243,10 +253,12 @@ func TestDecodeBlockUnknownAndContext(t *testing.T) {
 	registry := NewBlockRegistry()
 	files := parseBlockFixture(t, "unknown.hcl")
 	objects, diagnostics := registry.DecodeBlock(BlockContext{File: "unknown.hcl"}, files[0].Body.Blocks[0])
-	if objects != nil || len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, `unknown block type "mystery"`) {
+	if objects != nil || len(diagnostics) != 1 ||
+		!strings.Contains(diagnostics[0].Message, `unknown block type "mystery"`) {
 		t.Fatalf("DecodeBlock() = %#v, %#v", objects, diagnostics)
 	}
-	if got := ContextWithEach(NewEvalContext(map[string]cty.Value{"x": cty.StringVal("y")}, nil), cty.StringVal("k"), cty.StringVal("v")); got == nil {
+	baseCtx := NewEvalContext(map[string]cty.Value{"x": cty.StringVal("y")}, nil)
+	if got := ContextWithEach(baseCtx, cty.StringVal("k"), cty.StringVal("v")); got == nil {
 		t.Fatal("ContextWithEach() returned nil")
 	}
 }

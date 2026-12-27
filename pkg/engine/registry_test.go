@@ -200,19 +200,31 @@ func TestRegistryValidation(t *testing.T) {
 		{name: "uppercase scheme", descriptor: mutate(func(d *EngineDescriptor) { d.Schemes = []string{"Postgres"} })},
 		{name: "digit scheme", descriptor: mutate(func(d *EngineDescriptor) { d.Schemes = []string{"1db"} })},
 		{name: "bad scheme character", descriptor: mutate(func(d *EngineDescriptor) { d.Schemes = []string{"db_name"} })},
-		{name: "duplicate scheme", descriptor: mutate(func(d *EngineDescriptor) { d.Schemes = []string{"postgres", "postgres"} })},
+		{name: "duplicate scheme", descriptor: mutate(func(d *EngineDescriptor) {
+			d.Schemes = []string{"postgres", "postgres"}
+		})},
 		{name: "no suffixes", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = nil })},
 		{name: "suffix without dot", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{"pg.hcl"} })},
 		{name: "empty suffix", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{"."} })},
 		{name: "uppercase suffix", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{".PG.hcl"} })},
 		{name: "space suffix", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{".pg hcl"} })},
 		{name: "control suffix", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{".pg\nhcl"} })},
-		{name: "duplicate suffix", descriptor: mutate(func(d *EngineDescriptor) { d.FileSuffixes = []string{".pg.hcl", ".pg.hcl"} })},
+		{name: "duplicate suffix", descriptor: mutate(func(d *EngineDescriptor) {
+			d.FileSuffixes = []string{".pg.hcl", ".pg.hcl"}
+		})},
 		{name: "nil decoder", descriptor: mutate(func(d *EngineDescriptor) { d.BlockDecoders = []BlockDecoder{nil} })},
-		{name: "empty block kind", descriptor: mutate(func(d *EngineDescriptor) { d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: ""}} })},
-		{name: "uppercase block kind", descriptor: mutate(func(d *EngineDescriptor) { d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "Table"}} })},
-		{name: "digit block kind", descriptor: mutate(func(d *EngineDescriptor) { d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "1table"}} })},
-		{name: "bad block kind", descriptor: mutate(func(d *EngineDescriptor) { d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "bad-kind"}} })},
+		{name: "empty block kind", descriptor: mutate(func(d *EngineDescriptor) {
+			d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: ""}}
+		})},
+		{name: "uppercase block kind", descriptor: mutate(func(d *EngineDescriptor) {
+			d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "Table"}}
+		})},
+		{name: "digit block kind", descriptor: mutate(func(d *EngineDescriptor) {
+			d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "1table"}}
+		})},
+		{name: "bad block kind", descriptor: mutate(func(d *EngineDescriptor) {
+			d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "bad-kind"}}
+		})},
 		{name: "duplicate block kind", descriptor: mutate(func(d *EngineDescriptor) {
 			d.BlockDecoders = []BlockDecoder{fakeDecoder{kind: "table"}, fakeDecoder{kind: "table"}}
 		})},
