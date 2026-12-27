@@ -43,6 +43,8 @@ global requirements. Never renumber or reuse IDs.
 ## 📝 Style
 
 - British English; Markdown headings at levels 1–3 start with an emoji.
+- CLI commands and flags use fluent, descriptive full words rather than
+  abbreviations (for example `bering schema format`, not `fmt`).
 - `.yaml` for project-authored YAML; keep script and program logic in files.
 - Functional Go and scripts ≤ 400 lines; tests ≤ 800 lines.
 - Tests are required with behaviour changes, maintaining 100% statement

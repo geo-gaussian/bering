@@ -241,7 +241,7 @@ exercise its inspect contract through the CLI without modifying command code.
   from managed state; unsupported managed objects MUST cause a fail-closed
   error naming them rather than lossy output. Re-loading rendered HCL MUST
   produce the same semantic model.
-- **FR-106 (Formatting and validation)**: `bering schema fmt` MUST validate and
+- **FR-106 (Formatting and validation)**: `bering schema format` MUST validate and
   canonically format schema files in place and support a non-mutating check
   mode that fails when files are not canonical. Formatting MUST be idempotent
   and MUST preserve comments; validation errors MUST prevent file rewrites and
@@ -275,7 +275,9 @@ exercise its inspect contract through the CLI without modifying command code.
   canonical formatting and high-quality source-located diagnostics designed
   together. Diagnostics MUST identify the offending file/symbol/flag and
   include an actionable hint where a fix is known; unresolved references and
-  invalid flags MUST produce errors in the same diagnostic style.
+  invalid flags MUST produce errors in the same diagnostic style. Commands and
+  flags MUST use fluent, descriptive full words rather than abbreviations (for
+  example `format`, not `fmt`).
 
 ### 🗃️ Key Entities
 

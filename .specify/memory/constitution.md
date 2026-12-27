@@ -185,7 +185,7 @@ appear in source, logs, fixtures or examples.
 - Project prose is British English; Markdown headings at levels 1–3 begin with
   a relevant emoji. Project-authored YAML uses `.yaml` (managed/tool-required
   filenames are exempt).
-- `make check-spelling`, `check-fmt`, `check-yaml-ext`, `check-docs`,
+- `make check-spelling`, `check-format`, `check-yaml-ext`, `check-docs`,
   `check-file-length`, `check-inline-programs`, `check-platforms`, `vet`,
   `test` and `coverage-gate` are the gates; `gofmt` is mandatory.
 - Agents MUST NOT merge, squash, rebase or push to `main`. Merge authority

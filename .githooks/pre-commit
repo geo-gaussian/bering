@@ -4,7 +4,7 @@ set -eu
 
 echo "Checking spelling, Go formatting, YAML extensions, Markdown links, file lengths, inline programs, platform builds, vet, and tests..."
 make check-spelling
-make check-fmt
+make check-format
 make check-yaml-ext
 make check-docs
 make check-file-length
