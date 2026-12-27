@@ -1,0 +1,20 @@
+# input<TAB>canonical
+integer	integer
+VARCHAR(255)	varchar(255)
+numeric(10, 2)	numeric(10, 2)
+numeric(10,2)	numeric(10, 2)
+double precision	double precision
+timestamp(3) with time zone	timestamp(3) with time zone
+timestamp without time zone	timestamp without time zone
+time(6) without time zone	time(6) without time zone
+character varying(255)	character varying(255)
+bit varying(10)	bit varying(10)
+geometry(PointZ, 4326)	geometry(PointZ, 4326)
+public.geometry(PointZ,4326)[]	public.geometry(PointZ, 4326)[]
+"GisSchema"."MyType"(One, Two)[][]	"GisSchema"."MyType"(One, Two)[][]
+integer [][]	integer[][]
+interval	interval
+numeric( 10 , 2 )	numeric(10, 2)
+"my""type"	"my""type"
+"a""b".type	"a""b".type
+type("a""b")	type("a""b")
