@@ -74,7 +74,7 @@ boundary and CLI safety primitives that every user story needs.
       `pkg/relational/testdata/types/` (`data-model.md` `TypeRef.name`,
       `TypeRef.schema`, `TypeRef.modifiers`, `TypeRef.array_dimensions`;
       FR-109, SC-101, SC-103; epic #5; depends on T003)
-- [ ] T006 [P] Implement the engine registry, descriptor, capability traits and
+- [x] T006 [P] Implement the engine registry, descriptor, capability traits and
       inspect/diff/plan/apply contract types in `pkg/engine/registry.go`,
       `pkg/engine/contracts.go`, `pkg/engine/capabilities.go` with tests
       (`data-model.md` `EngineDescriptor.name`, `EngineDescriptor.schemes`,
