@@ -80,11 +80,14 @@ variable "required" {
 	}
 
 	literalOverride := evaluateSource(t, `variable "items" {}`, map[string]string{"items": "[1, 2]"})
-	if len(literalOverride.Diagnostics) != 0 || !literalOverride.Variables["items"].RawEquals(cty.TupleVal([]cty.Value{cty.NumberIntVal(1), cty.NumberIntVal(2)})) {
+	wantItems := cty.TupleVal([]cty.Value{cty.NumberIntVal(1), cty.NumberIntVal(2)})
+	if len(literalOverride.Diagnostics) != 0 ||
+		!literalOverride.Variables["items"].RawEquals(wantItems) {
 		t.Fatalf("literal override = %#v, %#v", literalOverride.Variables["items"], literalOverride.Diagnostics)
 	}
 	fallbackOverride := evaluateSource(t, `variable "items" { type = string }`, map[string]string{"items": "plain-name"})
-	if len(fallbackOverride.Diagnostics) != 0 || !fallbackOverride.Variables["items"].RawEquals(cty.StringVal("plain-name")) {
+	if len(fallbackOverride.Diagnostics) != 0 ||
+		!fallbackOverride.Variables["items"].RawEquals(cty.StringVal("plain-name")) {
 		t.Fatalf("fallback override = %#v, %#v", fallbackOverride.Variables["items"], fallbackOverride.Diagnostics)
 	}
 	parseFailure := evaluateSource(t, `variable "items" { type = string }`, map[string]string{"items": "["})
@@ -146,7 +149,8 @@ variable "b" {
 	})
 	t.Run("invalid override and unknown override", func(t *testing.T) {
 		result := evaluateSource(t, `variable "count" { type = number }`, map[string]string{"count": "lots", "unknown": "1"})
-		if !hasDiagnosticContaining(result, `invalid value for variable "count"`) || !hasDiagnosticContaining(result, `unknown variable override "unknown"`) {
+		if !hasDiagnosticContaining(result, `invalid value for variable "count"`) ||
+			!hasDiagnosticContaining(result, `unknown variable override "unknown"`) {
 			t.Fatalf("diagnostics = %#v", result.Diagnostics)
 		}
 	})
@@ -199,7 +203,8 @@ func TestEvaluateLocalErrors(t *testing.T) {
 	t.Run("duplicate and labelled locals", func(t *testing.T) {
 		result := evaluateSource(t, `locals "bad" { a = 1 }
 locals { a = 2 }`, nil)
-		if !hasDiagnosticContaining(result, "must not have labels") || !hasDiagnosticContaining(result, `duplicate local "a"`) {
+		if !hasDiagnosticContaining(result, "must not have labels") ||
+			!hasDiagnosticContaining(result, `duplicate local "a"`) {
 			t.Fatalf("diagnostics = %#v", result.Diagnostics)
 		}
 		if !result.Locals["a"].RawEquals(cty.NumberIntVal(1)) {

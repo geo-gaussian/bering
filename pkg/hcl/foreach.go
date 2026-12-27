@@ -73,7 +73,9 @@ func ExpandFiles(files []ParsedFile, variables, locals map[string]cty.Value) ([]
 	return expanded, diagnostics
 }
 
-func (e *expander) expandBlocks(blocks hclsyntax.Blocks, base *hcl.EvalContext, file string) ([]ExpandedBlock, []schema.Diagnostic) {
+func (e *expander) expandBlocks(
+	blocks hclsyntax.Blocks, base *hcl.EvalContext, file string,
+) ([]ExpandedBlock, []schema.Diagnostic) {
 	if base == nil {
 		base = NewEvalContext(nil, nil)
 	}
@@ -103,7 +105,9 @@ func (e *expander) expandBlocks(blocks hclsyntax.Blocks, base *hcl.EvalContext, 
 				continue
 			}
 			if e.register(block.Type, name) {
-				diagnostics = append(diagnostics, errorDiagnostic(nameRange, fmt.Sprintf("duplicate generated %s name %q", block.Type, name)))
+				diagnostics = append(diagnostics, errorDiagnostic(
+					nameRange, fmt.Sprintf("duplicate generated %s name %q", block.Type, name),
+				))
 				continue
 			}
 			expanded = append(expanded, ExpandedBlock{
@@ -132,14 +136,18 @@ func (e *expander) register(blockType, name string) bool {
 	return false
 }
 
-func generatedBlockName(block *hclsyntax.Block, ctx *hcl.EvalContext, file string) (string, hcl.Range, []schema.Diagnostic) {
+func generatedBlockName(
+	block *hclsyntax.Block, ctx *hcl.EvalContext, file string,
+) (string, hcl.Range, []schema.Diagnostic) {
 	if attribute, ok := block.Body.Attributes["name"]; ok {
 		value, evalDiagnostics := attribute.Expr.Value(ctx)
 		if evalDiagnostics.HasErrors() {
 			return "", attribute.Expr.Range(), convertHCLDiagnostics(file, evalDiagnostics)
 		}
 		if !value.IsKnown() || value.IsNull() || value.Type() != cty.String {
-			return "", attribute.Expr.Range(), []schema.Diagnostic{errorDiagnostic(attribute.Expr.Range(), "generated block name must be a string")}
+			return "", attribute.Expr.Range(), []schema.Diagnostic{
+				errorDiagnostic(attribute.Expr.Range(), "generated block name must be a string"),
+			}
 		}
 		return value.AsString(), attribute.Expr.Range(), nil
 	}

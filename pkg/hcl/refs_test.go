@@ -80,7 +80,8 @@ func TestResolverAddResolveAndObjects(t *testing.T) {
 		t.Fatalf("Resolve(invalid) error = %v, want ErrInvalidReference", err)
 	}
 	objects := resolver.Objects()
-	if len(objects) != 2 || objects[0].Address().String() != "schema.public" || objects[1].Address().String() != "table.users" {
+	if len(objects) != 2 || objects[0].Address().String() != "schema.public" ||
+		objects[1].Address().String() != "table.users" {
 		t.Fatalf("Objects() = %#v", objects)
 	}
 }
@@ -99,7 +100,9 @@ func TestAddressFromTraversalAndResolveTraversal(t *testing.T) {
 	if err != nil || object.Address().String() != "schema.public" {
 		t.Fatalf("ResolveTraversal() = %#v, %v", object, err)
 	}
-	if _, err := resolver.ResolveTraversal(testTraversal(t, "schema.missing"), "schema"); !errors.Is(err, ErrUnknownReference) {
+	if _, err := resolver.ResolveTraversal(
+		testTraversal(t, "schema.missing"), "schema",
+	); !errors.Is(err, ErrUnknownReference) {
 		t.Fatalf("ResolveTraversal(missing) error = %v, want ErrUnknownReference", err)
 	}
 	if _, err := resolver.ResolveTraversal(nil, "schema"); !errors.Is(err, ErrInvalidReference) {
