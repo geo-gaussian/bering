@@ -128,7 +128,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       cross-file address reference resolution in `pkg/hcl/blocks.go`,
       `pkg/hcl/refs.go` with tests (FR-101, FR-102, FR-111; epic #3; depends on
       T006, T009)
-- [ ] T013 [US1] Implement PostgreSQL dialect block decoders and semantic
+- [x] T013 [US1] Implement PostgreSQL dialect block decoders and semantic
       validation in `engines/postgres/blocks.go`,
       `engines/postgres/validate.go` with tests (`data-model.md` `Schema.name`,
       `Table.name`, `Column.name`, `Column.type`, `Column.nullable`,
