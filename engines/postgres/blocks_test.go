@@ -31,7 +31,8 @@ func decodeFixtures(t *testing.T, names ...string) *hcl.DecodeResult {
 		t.Fatalf("Evaluate() diagnostics = %#v", evaluated.Diagnostics)
 	}
 	registry := hcl.NewBlockRegistry()
-	if err := registry.RegisterEngine(engine.EngineDescriptor{Name: "postgres", BlockDecoders: BlockDecoders()}); err != nil {
+	descriptor := engine.EngineDescriptor{Name: "postgres", BlockDecoders: BlockDecoders()}
+	if err := registry.RegisterEngine(descriptor); err != nil {
 		t.Fatalf("RegisterEngine() error = %v", err)
 	}
 	return registry.DecodeFiles(files, evaluated)

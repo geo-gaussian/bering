@@ -18,7 +18,9 @@ func (d blockDecoder) BlockKind() string {
 	return d.kind
 }
 
-func (d blockDecoder) DecodeBlock(context beringhcl.BlockContext, block *hclsyntax.Block) ([]schema.Object, []schema.Diagnostic) {
+func (d blockDecoder) DecodeBlock(
+	context beringhcl.BlockContext, block *hclsyntax.Block,
+) ([]schema.Object, []schema.Diagnostic) {
 	return d.decode(context, block)
 }
 
@@ -41,7 +43,9 @@ func makeAddress(sourceRange hcl.Range, kind string, names ...string) (schema.Ad
 	return address, nil
 }
 
-func validateValue(sourceRange hcl.Range, blockType string, validator interface{ Validate() error }) []schema.Diagnostic {
+func validateValue(
+	sourceRange hcl.Range, blockType string, validator interface{ Validate() error },
+) []schema.Diagnostic {
 	if err := validator.Validate(); err != nil {
 		return []schema.Diagnostic{diagnosticError(sourceRange, "%s block is invalid: %v", blockType, err)}
 	}
@@ -161,12 +165,16 @@ func decodeSequence(context beringhcl.BlockContext, block *hclsyntax.Block) ([]s
 	ownedByCount := 0
 	for _, child := range block.Body.Blocks {
 		if child.Type != "owned_by" {
-			diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "sequence block does not accept nested %q blocks", child.Type))
+			diagnostics = append(diagnostics, diagnosticError(
+				child.TypeRange, "sequence block does not accept nested %q blocks", child.Type,
+			))
 			continue
 		}
 		ownedByCount++
 		if ownedByCount > 1 {
-			diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "sequence block accepts at most one owned_by block"))
+			diagnostics = append(diagnostics, diagnosticError(
+				child.TypeRange, "sequence block accepts at most one owned_by block",
+			))
 			continue
 		}
 		owner, ownerDiagnostics := decodeOwnedBy(context, child, schemaName)
@@ -186,7 +194,9 @@ func decodeSequence(context beringhcl.BlockContext, block *hclsyntax.Block) ([]s
 	return []schema.Object{newObject(address, value, block.TypeRange)}, nil
 }
 
-func decodeOwnedBy(context beringhcl.BlockContext, block *hclsyntax.Block, defaultSchema string) (*relational.SequenceOwner, []schema.Diagnostic) {
+func decodeOwnedBy(
+	context beringhcl.BlockContext, block *hclsyntax.Block, defaultSchema string,
+) (*relational.SequenceOwner, []schema.Diagnostic) {
 	diagnostics := checkAttributes(block, "table", "column")
 	diagnostics = append(diagnostics, rejectChildBlocks(block)...)
 	ownerSchema, ownerTable, tableDiagnostics := decodeTableReference(block, "table", defaultSchema)

@@ -38,7 +38,9 @@ func decodeTable(context beringhcl.BlockContext, block *hclsyntax.Block) ([]sche
 			table.Columns = append(table.Columns, column)
 		case "primary_key":
 			if table.PrimaryKey != nil {
-				diagnostics = append(diagnostics, diagnosticError(childBlock.TypeRange, "table block accepts at most one primary_key block"))
+				diagnostics = append(diagnostics, diagnosticError(
+					childBlock.TypeRange, "table block accepts at most one primary_key block",
+				))
 				continue
 			}
 			primaryKey, primaryDiagnostics := decodePrimaryKey(childBlock)
@@ -64,7 +66,9 @@ func decodeTable(context beringhcl.BlockContext, block *hclsyntax.Block) ([]sche
 			diagnostics = append(diagnostics, indexDiagnostics...)
 			table.Indexes = append(table.Indexes, index)
 		default:
-			diagnostics = append(diagnostics, diagnosticError(childBlock.TypeRange, "table block does not accept nested %q blocks", childBlock.Type))
+			diagnostics = append(diagnostics, diagnosticError(
+				childBlock.TypeRange, "table block does not accept nested %q blocks", childBlock.Type,
+			))
 		}
 	}
 	if len(diagnostics) > 0 {
@@ -91,12 +95,16 @@ func decodeColumn(context beringhcl.BlockContext, block *hclsyntax.Block) (relat
 		diagnostics = append(diagnostics, diagnosticError(block.TypeRange, "column block requires attribute %q", "type"))
 	} else {
 		raw := string(typeAttribute.Expr.Range().SliceBytes(context.Source))
-		if value, evalDiagnostics := beringhcl.EvalExpression(typeAttribute.Expr, context.EvalContext); len(evalDiagnostics) == 0 && value.IsKnown() && !value.IsNull() && value.Type() == cty.String {
+		value, evalDiagnostics := beringhcl.EvalExpression(typeAttribute.Expr, context.EvalContext)
+		if len(evalDiagnostics) == 0 && value.IsKnown() && !value.IsNull() &&
+			value.Type() == cty.String {
 			raw = value.AsString()
 		}
 		typeRef, err := relational.ParseType(raw)
 		if err != nil {
-			diagnostics = append(diagnostics, diagnosticError(typeAttribute.Expr.Range(), "column %q has invalid type: %v", name, err))
+			diagnostics = append(diagnostics, diagnosticError(
+				typeAttribute.Expr.Range(), "column %q has invalid type: %v", name, err,
+			))
 		}
 		nullable, nullableDiagnostics := decodeBool(context, block, "null", true)
 		diagnostics = append(diagnostics, nullableDiagnostics...)
@@ -117,12 +125,16 @@ func decodeColumn(context beringhcl.BlockContext, block *hclsyntax.Block) (relat
 		identityCount := 0
 		for _, child := range block.Body.Blocks {
 			if child.Type != "identity" {
-				diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "column block does not accept nested %q blocks", child.Type))
+				diagnostics = append(diagnostics, diagnosticError(
+					child.TypeRange, "column block does not accept nested %q blocks", child.Type,
+				))
 				continue
 			}
 			identityCount++
 			if identityCount > 1 {
-				diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "column block accepts at most one identity block"))
+				diagnostics = append(diagnostics, diagnosticError(
+					child.TypeRange, "column block accepts at most one identity block",
+				))
 				continue
 			}
 			identity, identityDiagnostics := decodeIdentity(context, child)
@@ -136,13 +148,17 @@ func decodeColumn(context beringhcl.BlockContext, block *hclsyntax.Block) (relat
 	}
 	if len(block.Body.Blocks) > 0 {
 		for _, child := range block.Body.Blocks {
-			diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "column block does not accept nested %q blocks", child.Type))
+			diagnostics = append(diagnostics, diagnosticError(
+				child.TypeRange, "column block does not accept nested %q blocks", child.Type,
+			))
 		}
 	}
 	return relational.Column{}, diagnostics
 }
 
-func decodeIdentity(context beringhcl.BlockContext, block *hclsyntax.Block) (*relational.Identity, []schema.Diagnostic) {
+func decodeIdentity(
+	context beringhcl.BlockContext, block *hclsyntax.Block,
+) (*relational.Identity, []schema.Diagnostic) {
 	diagnostics := checkAttributes(block, "kind", "start", "increment")
 	diagnostics = append(diagnostics, rejectChildBlocks(block)...)
 	kind, kindDiagnostics := decodeString(context, block, "kind", true)
@@ -190,12 +206,15 @@ func decodeUnique(block *hclsyntax.Block) (relational.UniqueConstraint, []schema
 	return relational.UniqueConstraint{Name: name, Columns: columns}, nil
 }
 
-func decodeForeignKey(context beringhcl.BlockContext, block *hclsyntax.Block, defaultSchema string) (relational.ForeignKey, []schema.Diagnostic) {
+func decodeForeignKey(
+	context beringhcl.BlockContext, block *hclsyntax.Block, defaultSchema string,
+) (relational.ForeignKey, []schema.Diagnostic) {
 	name, diagnostics := blockLabel(block)
 	if diagnostics != nil {
 		return relational.ForeignKey{}, diagnostics
 	}
-	diagnostics = append(diagnostics, checkAttributes(block, "columns", "ref_table", "ref_columns", "on_delete", "on_update", "match")...)
+	diagnostics = append(diagnostics, checkAttributes(block,
+		"columns", "ref_table", "ref_columns", "on_delete", "on_update", "match")...)
 	diagnostics = append(diagnostics, rejectChildBlocks(block)...)
 	columns, columnsDiagnostics := decodeColumnNames(block, "columns", true)
 	diagnostics = append(diagnostics, columnsDiagnostics...)
@@ -224,7 +243,9 @@ func decodeForeignKey(context beringhcl.BlockContext, block *hclsyntax.Block, de
 	}, nil
 }
 
-func decodeCheck(context beringhcl.BlockContext, block *hclsyntax.Block) (relational.CheckConstraint, []schema.Diagnostic) {
+func decodeCheck(
+	context beringhcl.BlockContext, block *hclsyntax.Block,
+) (relational.CheckConstraint, []schema.Diagnostic) {
 	name, diagnostics := blockLabel(block)
 	if diagnostics != nil {
 		return relational.CheckConstraint{}, diagnostics
@@ -237,136 +258,4 @@ func decodeCheck(context beringhcl.BlockContext, block *hclsyntax.Block) (relati
 		return relational.CheckConstraint{}, diagnostics
 	}
 	return relational.CheckConstraint{Name: name, Expression: expression}, nil
-}
-
-func decodeIndex(context beringhcl.BlockContext, block *hclsyntax.Block) (relational.Index, []schema.Diagnostic) {
-	name, diagnostics := blockLabel(block)
-	if diagnostics != nil {
-		return relational.Index{}, diagnostics
-	}
-	diagnostics = append(diagnostics, checkAttributes(block, "unique", "method", "entries", "include", "predicate", "comment")...)
-	diagnostics = append(diagnostics, rejectChildBlocks(block)...)
-	unique, uniqueDiagnostics := decodeBool(context, block, "unique", false)
-	diagnostics = append(diagnostics, uniqueDiagnostics...)
-	method, methodDiagnostics := decodeString(context, block, "method", false)
-	diagnostics = append(diagnostics, methodDiagnostics...)
-	include, includeDiagnostics := decodeColumnNames(block, "include", false)
-	diagnostics = append(diagnostics, includeDiagnostics...)
-	predicate, predicateDiagnostics := decodeString(context, block, "predicate", false)
-	diagnostics = append(diagnostics, predicateDiagnostics...)
-	comment, commentDiagnostics := decodeString(context, block, "comment", false)
-	diagnostics = append(diagnostics, commentDiagnostics...)
-	entries, entryDiagnostics := decodeIndexEntries(context, block)
-	diagnostics = append(diagnostics, entryDiagnostics...)
-	if len(diagnostics) > 0 {
-		return relational.Index{}, diagnostics
-	}
-	return relational.Index{
-		Name:      name,
-		Unique:    unique,
-		Method:    method,
-		Entries:   entries,
-		Include:   include,
-		Predicate: predicate,
-		Comment:   comment,
-	}, nil
-}
-
-func decodeIndexEntries(context beringhcl.BlockContext, block *hclsyntax.Block) ([]relational.IndexEntry, []schema.Diagnostic) {
-	attribute, ok := block.Body.Attributes["entries"]
-	if !ok {
-		return nil, []schema.Diagnostic{diagnosticError(block.TypeRange, "index block requires attribute %q", "entries")}
-	}
-	tuple, ok := unwrapParens(attribute.Expr).(*hclsyntax.TupleConsExpr)
-	if !ok {
-		return nil, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "index.entries must be a list of objects")}
-	}
-	var entries []relational.IndexEntry
-	var diagnostics []schema.Diagnostic
-	for _, expression := range tuple.Exprs {
-		objectExpression, ok := unwrapParens(expression).(*hclsyntax.ObjectConsExpr)
-		if !ok {
-			diagnostics = append(diagnostics, diagnosticError(expression.Range(), "index entry must be an object"))
-			continue
-		}
-		entry, entryDiagnostics := decodeIndexEntry(context, objectExpression)
-		diagnostics = append(diagnostics, entryDiagnostics...)
-		if len(entryDiagnostics) == 0 {
-			entries = append(entries, entry)
-		}
-	}
-	if len(diagnostics) > 0 {
-		return nil, diagnostics
-	}
-	return entries, nil
-}
-
-func decodeIndexEntry(context beringhcl.BlockContext, expression *hclsyntax.ObjectConsExpr) (relational.IndexEntry, []schema.Diagnostic) {
-	var entry relational.IndexEntry
-	var diagnostics []schema.Diagnostic
-	seen := make(map[string]struct{})
-	for _, item := range expression.Items {
-		value, keyDiagnostics := item.KeyExpr.Value(nil)
-		if keyDiagnostics.HasErrors() || !value.IsKnown() || value.IsNull() || value.Type() != cty.String {
-			diagnostics = append(diagnostics, diagnosticError(item.KeyExpr.Range(), "index entry key must be a string literal"))
-			continue
-		}
-		key := value.AsString()
-		if _, duplicate := seen[key]; duplicate {
-			diagnostics = append(diagnostics, diagnosticError(item.KeyExpr.Range(), "index entry duplicates key %q", key))
-			continue
-		}
-		seen[key] = struct{}{}
-		switch key {
-		case "column":
-			reference, referenceDiagnostics := referenceAddress(item.ValueExpr)
-			diagnostics = append(diagnostics, referenceDiagnostics...)
-			if len(referenceDiagnostics) > 0 {
-				continue
-			}
-			if reference.Kind() != "column" || len(reference.Names()) != 1 {
-				diagnostics = append(diagnostics, diagnosticError(item.ValueExpr.Range(), "index entry column must reference column.<name>"))
-				continue
-			}
-			entry.Column = reference.Names()[0]
-		case "expression":
-			value, valueDiagnostics := beringhcl.EvalExpression(item.ValueExpr, context.EvalContext)
-			diagnostics = append(diagnostics, valueDiagnostics...)
-			if len(valueDiagnostics) > 0 {
-				continue
-			}
-			if !value.IsKnown() || value.IsNull() || value.Type() != cty.String {
-				diagnostics = append(diagnostics, diagnosticError(item.ValueExpr.Range(), "index entry expression must be a string"))
-				continue
-			}
-			entry.Expression = value.AsString()
-		case "opclass", "order", "nulls":
-			value, valueDiagnostics := beringhcl.EvalExpression(item.ValueExpr, context.EvalContext)
-			diagnostics = append(diagnostics, valueDiagnostics...)
-			if len(valueDiagnostics) > 0 {
-				continue
-			}
-			if !value.IsKnown() || value.IsNull() || value.Type() != cty.String {
-				diagnostics = append(diagnostics, diagnosticError(item.ValueExpr.Range(), "index entry %s must be a string", key))
-				continue
-			}
-			switch key {
-			case "opclass":
-				entry.OpClass = value.AsString()
-			case "order":
-				entry.Order = relational.IndexOrder(value.AsString())
-			case "nulls":
-				entry.Nulls = relational.NullsOrder(value.AsString())
-			}
-		default:
-			diagnostics = append(diagnostics, diagnosticError(item.KeyExpr.Range(), "index entry has unknown key %q", key))
-		}
-	}
-	if (entry.Column == "") == (entry.Expression == "") {
-		diagnostics = append(diagnostics, diagnosticError(expression.Range(), "index entry must set exactly one of column or expression"))
-	}
-	if len(diagnostics) > 0 {
-		return relational.IndexEntry{}, diagnostics
-	}
-	return entry, nil
 }
