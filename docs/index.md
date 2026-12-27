@@ -14,3 +14,4 @@ features are planned in [BRD.md](https://github.com/geo-gaussian/bering/blob/mai
 - [Development guide](https://github.com/geo-gaussian/bering/blob/main/DEVELOPMENT.md)
 - [Architecture](https://github.com/geo-gaussian/bering/blob/main/ARCHITECTURE.md)
 - [CLI reference](https://github.com/geo-gaussian/bering/blob/main/docs/cli-reference.md)
+- [Bering HCL v1 language specification](bering-hcl-v1.md)

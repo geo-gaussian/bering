@@ -14,6 +14,8 @@ Vitus Bering and one of the most famous migrations in human history.
 - A modular engine boundary for community and additional database engines.
 - Native FreeBSD-first distribution, with Windows, Linux and macOS support.
 
+See the [Bering HCL v1 language specification](./docs/bering-hcl-v1.md) for the schema language design.
+
 ## 🗺️ Roadmap
 
 Delivery uses **Stages** recorded in [BRD.md](./BRD.md):
