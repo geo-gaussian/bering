@@ -7,15 +7,21 @@ import (
 	"testing"
 )
 
+func toLF(source []byte) []byte {
+	return bytes.ReplaceAll(source, []byte("\r\n"), []byte("\n"))
+}
+
 func TestFormatGoldenAndIdempotent(t *testing.T) {
 	input, err := os.ReadFile("testdata/format/unformatted.input.hcl")
 	if err != nil {
 		t.Fatalf("read input: %v", err)
 	}
+	input = toLF(input)
 	expected, err := os.ReadFile("testdata/format/unformatted.expected.hcl")
 	if err != nil {
 		t.Fatalf("read expected: %v", err)
 	}
+	expected = toLF(expected)
 	formatted, diagnostics := Format(input, "testdata/format/unformatted.input.hcl")
 	if len(diagnostics) != 0 {
 		t.Fatalf("Format() diagnostics = %#v", diagnostics)
@@ -42,10 +48,12 @@ func TestFormatLineEndings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read input: %v", err)
 	}
+	input = toLF(input)
 	expected, err := os.ReadFile("testdata/format/unformatted.expected.hcl")
 	if err != nil {
 		t.Fatalf("read expected: %v", err)
 	}
+	expected = toLF(expected)
 	for _, testCase := range []struct {
 		name string
 		line []byte
