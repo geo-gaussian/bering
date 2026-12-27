@@ -76,6 +76,8 @@ jobs:
         run: make check-file-length
       - name: Check inline programs
         run: make check-inline-programs
+      - name: Check line lengths
+        run: make check-line-length
       - name: Check pull request size
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         env:
