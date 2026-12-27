@@ -28,15 +28,27 @@ func TestValidateObjectsBranches(t *testing.T) {
 		Object{Addr: address, Value: relational.Schema{Name: "public"}, Range: objectRange},
 		Object{Addr: address, Value: relational.Schema{Name: "public"}, Range: objectRange},
 		Object{Addr: address, Value: "unsupported", Range: objectRange},
-		Object{Addr: address, Value: relational.Schema{Name: "broken", Tables: []relational.Table{{Schema: "broken", Name: "empty"}}}, Range: objectRange},
-		Object{Addr: address, Value: relational.Table{Schema: "public", Name: "users", Columns: []relational.Column{{Name: "id", Type: relational.TypeRef{Name: "bigint"}}}}, Range: objectRange},
+		Object{Addr: address, Range: objectRange, Value: relational.Schema{
+			Name: "broken", Tables: []relational.Table{{Schema: "broken", Name: "empty"}},
+		}},
+		Object{Addr: address, Range: objectRange, Value: relational.Table{
+			Schema: "public", Name: "users",
+			Columns: []relational.Column{{Name: "id", Type: relational.TypeRef{Name: "bigint"}}},
+		}},
 		Object{Addr: address, Value: relational.Sequence{Schema: "public", Name: "seq"}, Range: objectRange},
 		Object{Addr: address, Value: relational.Extension{Schema: "public", Name: "ext"}, Range: objectRange},
-		Object{Addr: address, Value: relational.EnumType{Schema: "public", Name: "status", Values: []string{"a"}}, Range: objectRange},
-		Object{Addr: address, Value: relational.Table{Schema: "missing", Name: "t", Columns: []relational.Column{{Name: "id", Type: relational.TypeRef{Name: "bigint"}}}}, Range: objectRange},
+		Object{Addr: address, Range: objectRange, Value: relational.EnumType{
+			Schema: "public", Name: "status", Values: []string{"a"},
+		}},
+		Object{Addr: address, Range: objectRange, Value: relational.Table{
+			Schema: "missing", Name: "t",
+			Columns: []relational.Column{{Name: "id", Type: relational.TypeRef{Name: "bigint"}}},
+		}},
 		Object{Addr: address, Value: relational.Sequence{Schema: "missing", Name: "s"}, Range: objectRange},
 		Object{Addr: address, Value: relational.Extension{Schema: "missing", Name: "e"}, Range: objectRange},
-		Object{Addr: address, Value: relational.EnumType{Schema: "missing", Name: "e", Values: []string{"a"}}, Range: objectRange},
+		Object{Addr: address, Range: objectRange, Value: relational.EnumType{
+			Schema: "missing", Name: "e", Values: []string{"a"},
+		}},
 	})
 	if len(diagnostics) != 8 {
 		t.Fatalf("ValidateObjects() = %#v, want 8 diagnostics", diagnostics)
@@ -54,7 +66,9 @@ func TestValidateObjectsBranches(t *testing.T) {
 	if ValidateDirectory(nil) != nil {
 		t.Fatal("ValidateDirectory(nil) != nil")
 	}
-	directory := &schema.SchemaDirectory{Objects: []schema.Object{Object{Addr: address, Value: relational.Schema{Name: "public"}, Range: objectRange}}}
+	directory := &schema.SchemaDirectory{Objects: []schema.Object{
+		Object{Addr: address, Value: relational.Schema{Name: "public"}, Range: objectRange},
+	}}
 	if result := ValidateDirectory(directory); len(result) != 0 {
 		t.Fatalf("ValidateDirectory() = %#v", result)
 	}

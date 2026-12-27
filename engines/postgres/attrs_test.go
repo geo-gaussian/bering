@@ -28,16 +28,21 @@ func helperBlocks(t *testing.T) (map[string]*hclsyntax.Block, []byte) {
 }
 
 func helperContext(source []byte) beringhcl.BlockContext {
-	return beringhcl.BlockContext{File: "testdata/helpers.hcl", Source: source, EvalContext: beringhcl.NewEvalContext(nil, nil)}
+	return beringhcl.BlockContext{
+		File: "testdata/helpers.hcl", Source: source,
+		EvalContext: beringhcl.NewEvalContext(nil, nil),
+	}
 }
 
 func TestAttributeHelpers(t *testing.T) {
 	blocks, source := helperBlocks(t)
 	ctx := helperContext(source)
-	if diagnostics := checkAttributes(blocks["check_attrs"], "allowed"); len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, `unknown attribute "unknown"`) {
+	if diagnostics := checkAttributes(blocks["check_attrs"], "allowed"); len(diagnostics) != 1 ||
+		!strings.Contains(diagnostics[0].Message, `unknown attribute "unknown"`) {
 		t.Fatalf("checkAttributes() = %#v", diagnostics)
 	}
-	if diagnostics := rejectChildBlocks(blocks["refs_block"]); len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, `nested "child"`) {
+	if diagnostics := rejectChildBlocks(blocks["refs_block"]); len(diagnostics) != 1 ||
+		!strings.Contains(diagnostics[0].Message, `nested "child"`) {
 		t.Fatalf("rejectChildBlocks() = %#v", diagnostics)
 	}
 	if label, diagnostics := blockLabel(blocks["single_label"]); label != "one" || len(diagnostics) != 0 {
@@ -83,7 +88,8 @@ func TestAttributeHelpers(t *testing.T) {
 		t.Fatal("decodeBool(error) returned no diagnostics")
 	}
 
-	if value, diagnostics := decodeOptionalInt64(ctx, block, "int"); value == nil || *value != 42 || len(diagnostics) != 0 {
+	if value, diagnostics := decodeOptionalInt64(ctx, block, "int"); value == nil ||
+		*value != 42 || len(diagnostics) != 0 {
 		t.Fatalf("decodeOptionalInt64(int) = %v, %#v", value, diagnostics)
 	}
 	if value, diagnostics := decodeOptionalInt64(ctx, block, "missing"); value != nil || len(diagnostics) != 0 {
@@ -95,8 +101,9 @@ func TestAttributeHelpers(t *testing.T) {
 		}
 	}
 
-	if values, diagnostics := decodeStringList(ctx, block, "list"); strings.Join(values, ",") != "a,b" || len(diagnostics) != 0 {
-		t.Fatalf("decodeStringList(list) = %v, %#v", values, diagnostics)
+	listValues, listDiagnostics := decodeStringList(ctx, block, "list")
+	if strings.Join(listValues, ",") != "a,b" || len(listDiagnostics) != 0 {
+		t.Fatalf("decodeStringList(list) = %v, %#v", listValues, listDiagnostics)
 	}
 	for _, name := range []string{"missing", "badlist", "items", "error"} {
 		if _, diagnostics := decodeStringList(ctx, block, name); len(diagnostics) == 0 {
@@ -109,11 +116,13 @@ func TestReferenceHelpers(t *testing.T) {
 	blocks, _ := helperBlocks(t)
 	refs := blocks["refs_block"]
 
-	if ref, diagnostics := decodeReference(refs, "good"); ref.address.String() != "schema.public" || len(diagnostics) != 0 {
-		t.Fatalf("decodeReference(good) = %#v, %#v", ref, diagnostics)
+	goodRef, goodDiagnostics := decodeReference(refs, "good")
+	if goodRef.address.String() != "schema.public" || len(goodDiagnostics) != 0 {
+		t.Fatalf("decodeReference(good) = %#v, %#v", goodRef, goodDiagnostics)
 	}
-	if ref, diagnostics := decodeReference(refs, "paren"); ref.address.String() != "schema.public" || len(diagnostics) != 0 {
-		t.Fatalf("decodeReference(paren) = %#v, %#v", ref, diagnostics)
+	parenRef, parenDiagnostics := decodeReference(refs, "paren")
+	if parenRef.address.String() != "schema.public" || len(parenDiagnostics) != 0 {
+		t.Fatalf("decodeReference(paren) = %#v, %#v", parenRef, parenDiagnostics)
 	}
 	for _, name := range []string{"missing", "bad_text", "root_only"} {
 		if _, diagnostics := decodeReference(refs, name); len(diagnostics) == 0 {
@@ -124,8 +133,9 @@ func TestReferenceHelpers(t *testing.T) {
 	if refsList, diagnostics := decodeReferenceList(refs, "list", true); len(refsList) != 2 || len(diagnostics) != 0 {
 		t.Fatalf("decodeReferenceList(list) = %#v, %#v", refsList, diagnostics)
 	}
-	if refsList, diagnostics := decodeReferenceList(refs, "paren_list", true); len(refsList) != 1 || len(diagnostics) != 0 {
-		t.Fatalf("decodeReferenceList(paren_list) = %#v, %#v", refsList, diagnostics)
+	parenList, parenListDiagnostics := decodeReferenceList(refs, "paren_list", true)
+	if len(parenList) != 1 || len(parenListDiagnostics) != 0 {
+		t.Fatalf("decodeReferenceList(paren_list) = %#v, %#v", parenList, parenListDiagnostics)
 	}
 	if refsList, diagnostics := decodeReferenceList(refs, "missing", false); refsList != nil || len(diagnostics) != 0 {
 		t.Fatalf("decodeReferenceList(missing optional) = %#v, %#v", refsList, diagnostics)
@@ -136,8 +146,9 @@ func TestReferenceHelpers(t *testing.T) {
 		}
 	}
 
-	if names, diagnostics := decodeColumnNames(refs, "columns", true); strings.Join(names, ",") != "id,email" || len(diagnostics) != 0 {
-		t.Fatalf("decodeColumnNames(columns) = %v, %#v", names, diagnostics)
+	names, namingDiagnostics := decodeColumnNames(refs, "columns", true)
+	if strings.Join(names, ",") != "id,email" || len(namingDiagnostics) != 0 {
+		t.Fatalf("decodeColumnNames(columns) = %v, %#v", names, namingDiagnostics)
 	}
 	if _, diagnostics := decodeColumnNames(refs, "bad_columns", true); len(diagnostics) != 1 {
 		t.Fatalf("decodeColumnNames(bad_columns) = %#v", diagnostics)
@@ -164,19 +175,26 @@ func TestReferenceHelpers(t *testing.T) {
 		}
 	}
 
-	if schemaName, diagnostics := decodeSchemaReference(blocks["schema_good"]); schemaName != "public" || len(diagnostics) != 0 {
-		t.Fatalf("decodeSchemaReference(good) = %q, %#v", schemaName, diagnostics)
+	schemaName, schemaDiagnostics := decodeSchemaReference(blocks["schema_good"])
+	if schemaName != "public" || len(schemaDiagnostics) != 0 {
+		t.Fatalf("decodeSchemaReference(good) = %q, %#v", schemaName, schemaDiagnostics)
 	}
-	for _, blockName := range []string{"schema_missing", "schema_bad_kind", "schema_too_many", "schema_bad_text", "schema_root"} {
+	for _, blockName := range []string{
+		"schema_missing", "schema_bad_kind", "schema_too_many", "schema_bad_text", "schema_root",
+	} {
 		if _, diagnostics := decodeSchemaReference(blocks[blockName]); len(diagnostics) == 0 {
 			t.Fatalf("decodeSchemaReference(%s) returned no diagnostics", blockName)
 		}
 	}
 
-	if schemaName, tableName, diagnostics := decodeTableReference(refs, "table_simple", "public"); schemaName != "public" || tableName != "users" || len(diagnostics) != 0 {
+	if schemaName, tableName, diagnostics := decodeTableReference(
+		refs, "table_simple", "public",
+	); schemaName != "public" || tableName != "users" || len(diagnostics) != 0 {
 		t.Fatalf("decodeTableReference(simple) = %q %q, %#v", schemaName, tableName, diagnostics)
 	}
-	if schemaName, tableName, diagnostics := decodeTableReference(refs, "table_qualified", "ignored"); schemaName != "public" || tableName != "users" || len(diagnostics) != 0 {
+	if schemaName, tableName, diagnostics := decodeTableReference(
+		refs, "table_qualified", "ignored",
+	); schemaName != "public" || tableName != "users" || len(diagnostics) != 0 {
 		t.Fatalf("decodeTableReference(qualified) = %q %q, %#v", schemaName, tableName, diagnostics)
 	}
 	for _, name := range []string{"missing", "table_bad_kind", "table_too_many", "bad_text", "root_only"} {

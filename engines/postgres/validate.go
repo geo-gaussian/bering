@@ -34,28 +34,36 @@ func ValidateObjects(objects []schema.Object) []schema.Diagnostic {
 		case relational.Table:
 			target, ok := schemas[value.Schema]
 			if !ok {
-				diagnostics = append(diagnostics, diagnosticError(object.Range, "table %q references unknown schema %q", value.Name, value.Schema))
+				diagnostics = append(diagnostics, diagnosticError(
+					object.Range, "table %q references unknown schema %q", value.Name, value.Schema,
+				))
 				continue
 			}
 			target.Tables = append(target.Tables, value)
 		case relational.Sequence:
 			target, ok := schemas[value.Schema]
 			if !ok {
-				diagnostics = append(diagnostics, diagnosticError(object.Range, "sequence %q references unknown schema %q", value.Name, value.Schema))
+				diagnostics = append(diagnostics, diagnosticError(
+					object.Range, "sequence %q references unknown schema %q", value.Name, value.Schema,
+				))
 				continue
 			}
 			target.Sequences = append(target.Sequences, value)
 		case relational.Extension:
 			target, ok := schemas[value.Schema]
 			if !ok {
-				diagnostics = append(diagnostics, diagnosticError(object.Range, "extension %q references unknown schema %q", value.Name, value.Schema))
+				diagnostics = append(diagnostics, diagnosticError(
+					object.Range, "extension %q references unknown schema %q", value.Name, value.Schema,
+				))
 				continue
 			}
 			target.Extensions = append(target.Extensions, value)
 		case relational.EnumType:
 			target, ok := schemas[value.Schema]
 			if !ok {
-				diagnostics = append(diagnostics, diagnosticError(object.Range, "enum %q references unknown schema %q", value.Name, value.Schema))
+				diagnostics = append(diagnostics, diagnosticError(
+					object.Range, "enum %q references unknown schema %q", value.Name, value.Schema,
+				))
 				continue
 			}
 			target.EnumTypes = append(target.EnumTypes, value)

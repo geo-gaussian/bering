@@ -47,7 +47,9 @@ func checkAttributes(block *hclsyntax.Block, allowed ...string) []schema.Diagnos
 			continue
 		}
 		attribute := block.Body.Attributes[name]
-		diagnostics = append(diagnostics, diagnosticError(attribute.NameRange, "%s block has unknown attribute %q", block.Type, name))
+		diagnostics = append(diagnostics, diagnosticError(
+			attribute.NameRange, "%s block has unknown attribute %q", block.Type, name,
+		))
 	}
 	return diagnostics
 }
@@ -55,7 +57,9 @@ func checkAttributes(block *hclsyntax.Block, allowed ...string) []schema.Diagnos
 func rejectChildBlocks(block *hclsyntax.Block) []schema.Diagnostic {
 	var diagnostics []schema.Diagnostic
 	for _, child := range block.Body.Blocks {
-		diagnostics = append(diagnostics, diagnosticError(child.TypeRange, "%s block does not accept nested %q blocks", block.Type, child.Type))
+		diagnostics = append(diagnostics, diagnosticError(
+			child.TypeRange, "%s block does not accept nested %q blocks", block.Type, child.Type,
+		))
 	}
 	return diagnostics
 }
@@ -67,7 +71,9 @@ func blockLabel(block *hclsyntax.Block) (string, []schema.Diagnostic) {
 	return block.Labels[0], nil
 }
 
-func decodeString(context beringhcl.BlockContext, block *hclsyntax.Block, name string, required bool) (string, []schema.Diagnostic) {
+func decodeString(
+	context beringhcl.BlockContext, block *hclsyntax.Block, name string, required bool,
+) (string, []schema.Diagnostic) {
 	attribute, ok := block.Body.Attributes[name]
 	if !ok {
 		if required {
@@ -85,7 +91,9 @@ func decodeString(context beringhcl.BlockContext, block *hclsyntax.Block, name s
 	return value.AsString(), nil
 }
 
-func decodeBool(context beringhcl.BlockContext, block *hclsyntax.Block, name string, defaultValue bool) (bool, []schema.Diagnostic) {
+func decodeBool(
+	context beringhcl.BlockContext, block *hclsyntax.Block, name string, defaultValue bool,
+) (bool, []schema.Diagnostic) {
 	attribute, ok := block.Body.Attributes[name]
 	if !ok {
 		return defaultValue, nil
@@ -95,12 +103,16 @@ func decodeBool(context beringhcl.BlockContext, block *hclsyntax.Block, name str
 		return false, diagnostics
 	}
 	if !value.IsKnown() || value.IsNull() || value.Type() != cty.Bool {
-		return false, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "%s.%s must be a boolean", block.Type, name)}
+		return false, []schema.Diagnostic{
+			diagnosticError(attribute.Expr.Range(), "%s.%s must be a boolean", block.Type, name),
+		}
 	}
 	return value.True(), nil
 }
 
-func decodeOptionalInt64(context beringhcl.BlockContext, block *hclsyntax.Block, name string) (*int64, []schema.Diagnostic) {
+func decodeOptionalInt64(
+	context beringhcl.BlockContext, block *hclsyntax.Block, name string,
+) (*int64, []schema.Diagnostic) {
 	attribute, ok := block.Body.Attributes[name]
 	if !ok {
 		return nil, nil
@@ -114,13 +126,17 @@ func decodeOptionalInt64(context beringhcl.BlockContext, block *hclsyntax.Block,
 	}
 	number, accuracy := value.AsBigFloat().Int(nil)
 	if accuracy != big.Exact || !number.IsInt64() {
-		return nil, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "%s.%s must be an integer in range", block.Type, name)}
+		return nil, []schema.Diagnostic{
+			diagnosticError(attribute.Expr.Range(), "%s.%s must be an integer in range", block.Type, name),
+		}
 	}
 	result := number.Int64()
 	return &result, nil
 }
 
-func decodeStringList(context beringhcl.BlockContext, block *hclsyntax.Block, name string) ([]string, []schema.Diagnostic) {
+func decodeStringList(
+	context beringhcl.BlockContext, block *hclsyntax.Block, name string,
+) ([]string, []schema.Diagnostic) {
 	attribute, ok := block.Body.Attributes[name]
 	if !ok {
 		return nil, []schema.Diagnostic{diagnosticError(block.TypeRange, "%s block requires attribute %q", block.Type, name)}
@@ -129,15 +145,20 @@ func decodeStringList(context beringhcl.BlockContext, block *hclsyntax.Block, na
 	if len(diagnostics) > 0 {
 		return nil, diagnostics
 	}
-	if !value.IsKnown() || value.IsNull() || !(value.Type().IsTupleType() || value.Type().IsListType() || value.Type().IsSetType()) {
-		return nil, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "%s.%s must be a list of strings", block.Type, name)}
+	if !value.IsKnown() || value.IsNull() ||
+		!(value.Type().IsTupleType() || value.Type().IsListType() || value.Type().IsSetType()) {
+		return nil, []schema.Diagnostic{
+			diagnosticError(attribute.Expr.Range(), "%s.%s must be a list of strings", block.Type, name),
+		}
 	}
 	result := make([]string, 0, value.LengthInt())
 	iterator := value.ElementIterator()
 	for iterator.Next() {
 		_, element := iterator.Element()
 		if !element.IsKnown() || element.IsNull() || element.Type() != cty.String {
-			return nil, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "%s.%s values must be strings", block.Type, name)}
+			return nil, []schema.Diagnostic{
+				diagnosticError(attribute.Expr.Range(), "%s.%s values must be strings", block.Type, name),
+			}
 		}
 		result = append(result, element.AsString())
 	}
@@ -162,7 +183,9 @@ func unwrapParens(expression hclsyntax.Expression) hclsyntax.Expression {
 func referenceAddress(expression hclsyntax.Expression) (schema.Address, []schema.Diagnostic) {
 	traversal, ok := unwrapParens(expression).(*hclsyntax.ScopeTraversalExpr)
 	if !ok {
-		return schema.Address{}, []schema.Diagnostic{diagnosticError(expression.Range(), "attribute must be an object reference")}
+		return schema.Address{}, []schema.Diagnostic{
+			diagnosticError(expression.Range(), "attribute must be an object reference"),
+		}
 	}
 	address, err := beringhcl.AddressFromTraversal(traversal.Traversal)
 	if err != nil {
@@ -174,7 +197,9 @@ func referenceAddress(expression hclsyntax.Expression) (schema.Address, []schema
 func decodeReference(block *hclsyntax.Block, name string) (referenceValue, []schema.Diagnostic) {
 	attribute, ok := block.Body.Attributes[name]
 	if !ok {
-		return referenceValue{}, []schema.Diagnostic{diagnosticError(block.TypeRange, "%s block requires attribute %q", block.Type, name)}
+		return referenceValue{}, []schema.Diagnostic{
+			diagnosticError(block.TypeRange, "%s block requires attribute %q", block.Type, name),
+		}
 	}
 	address, diagnostics := referenceAddress(attribute.Expr)
 	if len(diagnostics) > 0 {
@@ -193,7 +218,9 @@ func decodeReferenceList(block *hclsyntax.Block, name string, required bool) ([]
 	}
 	tuple, ok := unwrapParens(attribute.Expr).(*hclsyntax.TupleConsExpr)
 	if !ok {
-		return nil, []schema.Diagnostic{diagnosticError(attribute.Expr.Range(), "%s.%s must be a list of references", block.Type, name)}
+		return nil, []schema.Diagnostic{
+			diagnosticError(attribute.Expr.Range(), "%s.%s must be a list of references", block.Type, name),
+		}
 	}
 	references := make([]referenceValue, 0, len(tuple.Exprs))
 	var diagnostics []schema.Diagnostic
@@ -219,7 +246,9 @@ func decodeColumnNames(block *hclsyntax.Block, name string, required bool) ([]st
 	names := make([]string, 0, len(references))
 	for _, reference := range references {
 		if reference.address.Kind() != "column" || len(reference.address.Names()) != 1 {
-			return nil, []schema.Diagnostic{diagnosticError(reference.rng, "%s.%s must reference columns as column.<name>", block.Type, name)}
+			return nil, []schema.Diagnostic{
+				diagnosticError(reference.rng, "%s.%s must reference columns as column.<name>", block.Type, name),
+			}
 		}
 		names = append(names, reference.address.Names()[0])
 	}
@@ -232,7 +261,9 @@ func decodeSingleColumn(block *hclsyntax.Block, name string) (string, []schema.D
 		return "", diagnostics
 	}
 	if reference.address.Kind() != "column" || len(reference.address.Names()) != 1 {
-		return "", []schema.Diagnostic{diagnosticError(reference.rng, "%s.%s must reference a column as column.<name>", block.Type, name)}
+		return "", []schema.Diagnostic{
+			diagnosticError(reference.rng, "%s.%s must reference a column as column.<name>", block.Type, name),
+		}
 	}
 	return reference.address.Names()[0], nil
 }
@@ -243,19 +274,28 @@ func decodeSchemaReference(block *hclsyntax.Block) (string, []schema.Diagnostic)
 		return "", diagnostics
 	}
 	if reference.address.Kind() != "schema" || len(reference.address.Names()) != 1 {
-		return "", []schema.Diagnostic{diagnosticError(reference.rng, "%s.schema must reference a schema as schema.<name>", block.Type)}
+		return "", []schema.Diagnostic{
+			diagnosticError(reference.rng, "%s.schema must reference a schema as schema.<name>", block.Type),
+		}
 	}
 	return reference.address.Names()[0], nil
 }
 
-func decodeTableReference(block *hclsyntax.Block, name string, defaultSchema string) (schemaName, tableName string, diagnostic []schema.Diagnostic) {
+func decodeTableReference(
+	block *hclsyntax.Block, name, defaultSchema string,
+) (schemaName, tableName string, diagnostic []schema.Diagnostic) {
 	reference, diagnostics := decodeReference(block, name)
 	if len(diagnostics) > 0 {
 		return "", "", diagnostics
 	}
 	names := reference.address.Names()
 	if reference.address.Kind() != "table" || len(names) < 1 || len(names) > 2 {
-		return "", "", []schema.Diagnostic{diagnosticError(reference.rng, "%s.%s must reference a table as table.<name> or table.<schema>.<name>", block.Type, name)}
+		return "", "", []schema.Diagnostic{
+			diagnosticError(
+				reference.rng, "%s.%s must reference a table as table.<name> or table.<schema>.<name>",
+				block.Type, name,
+			),
+		}
 	}
 	if len(names) == 1 {
 		return defaultSchema, names[0], nil
