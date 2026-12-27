@@ -108,7 +108,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       formatting and versioning; link it from `docs/index.md` and `README.md`
       (FR-101, FR-102, FR-106, FR-110, FR-111, SC-104; epic #3; no
       dependencies)
-- [ ] T009 [US1] Implement HCL file discovery, parsing and source-located
+- [x] T009 [US1] Implement HCL file discovery, parsing and source-located
       diagnostic conversion in `pkg/hcl/load.go`, `pkg/hcl/parse.go`,
       `pkg/hcl/diagnostic.go` with golden fixtures under
       `pkg/hcl/testdata/load/` (`data-model.md` `SchemaDirectory`,

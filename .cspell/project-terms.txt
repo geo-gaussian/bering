@@ -56,3 +56,5 @@ yaml
 inconshreveable
 mitchellh
 myschema
+Diag
+hclsyntax
