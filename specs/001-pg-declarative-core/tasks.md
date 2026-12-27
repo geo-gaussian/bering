@@ -42,7 +42,7 @@ boundary and CLI safety primitives that every user story needs.
       `Diagnostic.range`, `Diagnostic.message`, `Diagnostic.hint`,
       `SchemaDirectory`, `Database`; FR-102, FR-103, FR-111; epic #4; depends
       on T001)
-- [ ] T003 [P] Implement relational primary entities and validation in
+- [x] T003 [P] Implement relational primary entities and validation in
       `pkg/relational/model.go`, `pkg/relational/validate.go` with tests
       (`data-model.md` `Schema.name`, `Schema.comment`, `Table.schema`,
       `Table.name`, `Table.columns`, `Table.primary_key`, `Table.foreign_keys`,
@@ -56,7 +56,7 @@ boundary and CLI safety primitives that every user story needs.
       `ForeignKey.match`, `UniqueConstraint.name`, `UniqueConstraint.columns`,
       `CheckConstraint.name`, `CheckConstraint.expression`; FR-104, FR-109;
       epic #5; depends on T002)
-- [ ] T004 [P] Implement relational secondary entities and validation in
+- [x] T004 [P] Implement relational secondary entities and validation in
       `pkg/relational/index.go`, `pkg/relational/sequence.go`,
       `pkg/relational/extension.go`, `pkg/relational/enum.go` with tests
       (`data-model.md` `Index.name`, `Index.unique`, `Index.method`,
