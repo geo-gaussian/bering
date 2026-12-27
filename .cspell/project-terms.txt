@@ -22,3 +22,6 @@ SRID
 typmod
 typmods
 PostGIS
+vhosts
+JetStream
+RabbitMQ

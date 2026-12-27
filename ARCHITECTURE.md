@@ -68,6 +68,82 @@ engines/{scylladb,redis}/       later non-relational engines
 - **Non-relational engines** later use engine-native blocks (for example
   ScyllaDB CQL-shaped `table`, Redis ACL/functions/key patterns).
 
+### 🧭 Future Directions and Design Constraints
+
+These capabilities are **not Stage 1 or MVP scope**. They are recorded so
+current language, engine and CLI decisions leave room for them and so later
+specifications can promote them into Stages with reviewed requirements.
+
+#### 🌐 Fleet-Wide Multi-Target Convergence
+
+- A project (`bering.hcl`) can define named targets and target groups, each with
+  an engine, connection/secret reference and schema source. One shared schema
+  definition can converge several databases on the same or different servers.
+- Multi-target plans/applies report per-target drift, ordering, idempotent
+  retries and partial failures. There is no distributed transaction: targets
+  converge independently toward the shared desired state and retry safely.
+- Bering reconciles each target against declared state rather than copying
+  database-to-database; drift detection reports every target that diverged.
+
+#### 🧩 Composable Schema Modules
+
+- Shared tables and objects can live in reusable modules/components included by
+  multiple targets, alongside target-local objects and explicit overrides.
+- Object identity and addressing must stay stable across files and composition
+  boundaries, with validation for collisions, unresolved references and
+  cross-target dependencies.
+- Local filesystem modules come first; versioned or parameterised module
+  registries are a later option.
+
+#### 🌉 Portable Cross-Engine Objects
+
+- A logical, portable subset of objects can be declared once and bound to
+  different engines (for example PostgreSQL and MariaDB), while engine-native
+  dialects remain first-class.
+- Each engine exposes capability and type-mapping descriptors. Planning lowers
+  logical objects to native types/SQL or **rejects unsupported constructs
+  explicitly** — never silently degrades or produces lossy migrations.
+- Compatibility linting explains why a shared object is not portable and
+  suggests an engine-specific binding.
+- This reinforces the separation between the core logical model and
+  engine-owned physical models; the core must never assume PostgreSQL.
+
+#### 📨 Streaming and Message Broker Engines
+
+- Durable streams and message brokers (for example JetStream and RabbitMQ) can
+  become engines with engine-native HCL blocks (streams/consumers/subjects,
+  vhosts/exchanges/queues/bindings) and dedicated file suffixes.
+- Engine contracts must tolerate non-transactional, asynchronous and
+  eventually consistent operations, including capability flags for atomic,
+  asynchronous, eventual and retry-safe behaviour.
+- A single project plan can eventually cover database and messaging topology
+  together; broker support is not required in Stage 1.
+
+#### 🔁 Schema Evolution and Contracts
+
+- Advanced evolution support builds on Stage 4 linting: expand/contract
+  sequencing, lock/rewrite awareness, rename/refactor intent (`rename_from`)
+  and data-aware staged migrations.
+- Contract-aware checks can flag breaking changes against consumer/API
+  contracts before apply.
+- Declarative seed/reference data (Stage 3 `FR-307`) is limited to managed
+  lookup data. Row-level replication and CDC between databases remain out of
+  scope; synchronisation means convergence of declared schema/objects, not
+  data replication.
+
+#### 🧱 Constraints to Preserve Now
+
+- Keep the core engine-neutral: no table, column, SQL or database-URL concepts
+  in `pkg/schema`, HCL core or the CLI.
+- Use generic target/endpoint terminology in project configuration; a target
+  may be a database, broker or future engine endpoint.
+- Model the object graph so stable identity, composition and generic
+  addressing can be added without breaking Bering HCL v1.
+- Keep logical objects separate from engine-owned physical types, SQL and
+  capabilities; engine contracts carry operation capability flags.
+- Treat reconciliation as convergent desired-state management, not replication
+  or distributed transaction orchestration.
+
 ### 🧪 Testing Strategy
 
 - Unit tests with fake engines; 100% per-package statement coverage gate.
@@ -91,6 +167,12 @@ engines/{scylladb,redis}/       later non-relational engines
   partitioning.
 - Generic extension-type representation details (qualified names, typmods and
   arrays) and exclusion of extension-owned member objects.
+- Project configuration schema for future multi-target groups, module
+  composition and generic endpoint references.
+- Portable cross-engine object subset, type mapping and capability descriptor
+  model.
+- Broker engine traits (non-transactional, asynchronous, eventually consistent
+  and retry-safe operations) and their effect on plan/apply contracts.
 
 ## 📚 Further Reading
 

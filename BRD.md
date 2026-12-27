@@ -156,11 +156,45 @@ command layer.
 Redis (ACL users, functions, key-pattern contracts). Requirements are defined
 when the Stage is specified.
 
+## 🔭 Future Directions
+
+The capabilities below are **not Stage requirements yet** and do not carry
+requirement IDs. Each must be promoted into a new Stage through a reviewed
+specification before implementation. They are recorded so earlier Stages stay
+open to them.
+
+- **Fleet-wide convergence**: one shared schema definition converging multiple
+  target databases on the same or different servers, with per-target plans,
+  drift reports, target groups and safe partial-failure handling. Bering
+  reconciles each target to declared state; it is not database-to-database
+  copying and has no distributed transaction.
+- **Composable schema modules**: reusable shared components included by
+  multiple targets that otherwise have different schemas, with target-local
+  objects, explicit overrides, stable object identity and collision/reference
+  validation. Versioned or parameterised module registries come later.
+- **Portable cross-engine objects**: a logical portable subset bound to
+  different engines (for example PostgreSQL and MariaDB) through capability
+  and type-mapping rules, with explicit rejection of unsupported constructs
+  instead of silent degradation. Engine-native dialects remain first-class;
+  compatibility linting explains portability limits.
+- **Streaming and message broker engines**: engine-native declarative support
+  for durable streams and brokers such as JetStream and RabbitMQ, with
+  capability-aware contracts for non-transactional, asynchronous, eventually
+  consistent and retry-safe operations. A unified plan can eventually cover
+  database and messaging topology.
+- **Advanced schema evolution**: expand/contract sequencing, rename/refactor
+  intent, data-aware staged migrations and contract-aware checks against
+  consumer/API expectations, building on the Stage 4 lint foundation.
+- **Design boundary**: synchronisation means convergence of declared schema
+  and objects, not row-level data replication or CDC; declarative seed data in
+  Stage 3 remains limited to managed lookup/reference rows.
+
 ### 🚫 Out of Scope
 
 A daemon, GUI, paid proprietary feature tiers, copying third-party code or
 documentation, Kubernetes operators and in-cluster controllers (not a
-FreeBSD-native runtime target), host root operations, and `cgo` dependencies.
+FreeBSD-native runtime target), host root operations, row-level replication
+and CDC, and `cgo` dependencies.
 
 ## 🧪 Non-Functional Requirements
 
