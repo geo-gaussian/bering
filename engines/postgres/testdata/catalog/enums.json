@@ -1,0 +1,29 @@
+[
+  {
+    "schema": "app",
+    "name": "role",
+    "comment": "",
+    "values": [
+      "admin",
+      "user"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "mood",
+    "comment": "Mood",
+    "values": [
+      "sad",
+      "happy"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "work_status",
+    "comment": "",
+    "values": [
+      "pending",
+      "done"
+    ]
+  }
+]

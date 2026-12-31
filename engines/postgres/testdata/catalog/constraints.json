@@ -1,0 +1,131 @@
+[
+  {
+    "schema": "app",
+    "table": "accounts",
+    "name": "accounts_pkey",
+    "kind": "p",
+    "columns": [
+      "id"
+    ],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "account_fk",
+    "kind": "f",
+    "columns": [
+      "legacy_id"
+    ],
+    "ref_schema": "app",
+    "ref_table": "accounts",
+    "ref_columns": [
+      "id"
+    ],
+    "on_delete": "c",
+    "on_update": "n",
+    "match": "f",
+    "expression": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "email_present",
+    "kind": "c",
+    "columns": [],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": "length(email) > 0"
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "email_unique",
+    "kind": "u",
+    "columns": [
+      "email"
+    ],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "id_positive",
+    "kind": "c",
+    "columns": [],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": "id > 0"
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "manager_fk",
+    "kind": "f",
+    "columns": [
+      "legacy_id"
+    ],
+    "ref_schema": "public",
+    "ref_table": "users",
+    "ref_columns": [
+      "id"
+    ],
+    "on_delete": "a",
+    "on_update": "a",
+    "match": "s",
+    "expression": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "users_pkey",
+    "kind": "p",
+    "columns": [
+      "id"
+    ],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "z_extra_unique",
+    "kind": "u",
+    "columns": [
+      "legacy_id",
+      "id"
+    ],
+    "ref_schema": "",
+    "ref_table": "",
+    "ref_columns": [],
+    "on_delete": "",
+    "on_update": "",
+    "match": "",
+    "expression": ""
+  }
+]
