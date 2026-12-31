@@ -2,6 +2,7 @@
 package command
 
 import (
+	"errors"
 	"fmt"
 	"io"
 
@@ -30,7 +31,7 @@ plans or applies migrations. PostgreSQL is the first supported engine.`,
 			return cmd.Help()
 		},
 	}
-	root.AddCommand(newVersionCommand())
+	root.AddCommand(newVersionCommand(), newSchemaCommand())
 	return root
 }
 
@@ -42,7 +43,10 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 	root.SetErr(stderr)
 	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
-		fmt.Fprintln(stderr, "Error:", RedactText(err.Error()))
+		var exitErr *ExitError
+		if !errors.As(err, &exitErr) || exitErr.Err != nil {
+			fmt.Fprintln(stderr, "Error:", RedactText(err.Error()))
+		}
 		return ExitCode(err)
 	}
 	return 0
