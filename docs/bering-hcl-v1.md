@@ -404,6 +404,9 @@ evaluated as an ordinary HCL function call:
   extension type name is hard-coded.
 - Modifier placement for `timestamp`/`time` `with time zone` and
   `without time zone` is preserved in canonical rendering.
+- PostgreSQL inspection reads `format_type` output under the fixed
+  `pg_catalog, public` search path: built-ins and public extension types render
+  unqualified, while types in other schemas keep their qualification.
 
 ## 🧾 Diagnostics and Formatting
 

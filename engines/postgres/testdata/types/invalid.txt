@@ -1,0 +1,8 @@
+# Invalid format_type expressions
+integer[3]
+geometry(PointZ, 4326)[]extra
+numeric(10,)
+public..geometry
+"unterminated
+type(1,,2)
+type-name

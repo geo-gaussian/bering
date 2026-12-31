@@ -26,6 +26,8 @@ type catalogConnection interface {
 	Close(ctx context.Context) error
 }
 
+const catalogSearchPath = "pg_catalog, public"
+
 var connectCatalog = connectPostgres
 
 func connectPostgres(ctx context.Context, config *pgx.ConnConfig) (catalogConnection, error) {
@@ -64,6 +66,7 @@ func configureReadOnly(config *pgx.ConnConfig) {
 		config.RuntimeParams = make(map[string]string)
 	}
 	config.RuntimeParams["default_transaction_read_only"] = "on"
+	config.RuntimeParams["search_path"] = catalogSearchPath
 }
 
 func withCatalogSession(

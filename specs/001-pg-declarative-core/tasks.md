@@ -189,7 +189,7 @@ objects fail with no HCL output.
       exclude extension-owned member objects in
       `engines/postgres/sequences.go`, `engines/postgres/extensions.go` with
       fixture tests (FR-104, FR-108, FR-109; epic #5; depends on T018)
-- [ ] T022 [US2] Implement PostgreSQL `format_type` parsing and canonical type
+- [x] T022 [US2] Implement PostgreSQL `format_type` parsing and canonical type
       rendering for multi-word built-ins, typmods, arrays and PostGIS types in
       `engines/postgres/types.go` with golden fixtures (FR-109, SC-103; epic #5;
       depends on T005, T017)
