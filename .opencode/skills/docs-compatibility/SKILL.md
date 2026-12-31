@@ -2,7 +2,7 @@
 name: docs-compatibility
 description: Use when updating README, architecture, CLI reference, compatibility tables or badges, or auditing documentation links, British English, heading styles and generated documentation checks.
 license: BSD-3-Clause
-compatibility: Requires a Bering checkout with Go, Node.js, pnpm and the repository documentation checks.
+compatibility: Requires a Bering checkout with Go, the repository documentation checks and Panini for spelling checks.
 ---
 
 # 📚 Documentation and Compatibility Workflow

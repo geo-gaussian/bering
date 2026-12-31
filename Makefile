@@ -53,7 +53,7 @@ check-platforms:
 	@scripts/quality-checks/platform-build.sh
 
 check-spelling:
-	pnpm run lint:spelling
+	panini check --root .
 
 BASE ?= $(if $(BASE_REF),$(BASE_REF),$(if $(GITHUB_BASE_REF),origin/$(GITHUB_BASE_REF),origin/main))
 HEAD ?= $(if $(HEAD_REF),$(HEAD_REF),HEAD)

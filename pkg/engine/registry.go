@@ -57,7 +57,7 @@ func NewRegistry() *Registry {
 // Register validates and stores an engine descriptor, rejecting duplicate
 // names, schemes or file suffixes.
 func (r *Registry) Register(descriptor EngineDescriptor) error {
-	normalized, err := normalizeDescriptor(descriptor)
+	canonical, err := normalizeDescriptor(descriptor)
 	if err != nil {
 		return err
 	}
@@ -72,25 +72,25 @@ func (r *Registry) Register(descriptor EngineDescriptor) error {
 	if r.suffixes == nil {
 		r.suffixes = make(map[string]string)
 	}
-	if _, exists := r.engines[normalized.Name]; exists {
-		return fmt.Errorf("%w: %s", ErrDuplicateEngine, normalized.Name)
+	if _, exists := r.engines[canonical.Name]; exists {
+		return fmt.Errorf("%w: %s", ErrDuplicateEngine, canonical.Name)
 	}
-	for _, scheme := range normalized.Schemes {
+	for _, scheme := range canonical.Schemes {
 		if owner, exists := r.schemes[scheme]; exists {
 			return fmt.Errorf("%w: %q already owned by %s", ErrDuplicateScheme, scheme, owner)
 		}
 	}
-	for _, suffix := range normalized.FileSuffixes {
+	for _, suffix := range canonical.FileSuffixes {
 		if owner, exists := r.suffixes[suffix]; exists {
 			return fmt.Errorf("%w: %q already owned by %s", ErrDuplicateSuffix, suffix, owner)
 		}
 	}
-	r.engines[normalized.Name] = normalized
-	for _, scheme := range normalized.Schemes {
-		r.schemes[scheme] = normalized.Name
+	r.engines[canonical.Name] = canonical
+	for _, scheme := range canonical.Schemes {
+		r.schemes[scheme] = canonical.Name
 	}
-	for _, suffix := range normalized.FileSuffixes {
-		r.suffixes[suffix] = normalized.Name
+	for _, suffix := range canonical.FileSuffixes {
+		r.suffixes[suffix] = canonical.Name
 	}
 	return nil
 }

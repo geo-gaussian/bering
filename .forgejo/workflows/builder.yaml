@@ -18,14 +18,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - uses: pnpm/action-setup@v6
-      - name: Install spelling dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check spelling
-        run: make check-spelling
+      # Spelling runs on GitHub through the pinned Panini reusable workflow.
       - name: Check formatting
         run: make check-format
       - name: Check YAML extensions

@@ -2,7 +2,6 @@ bering
 BRNG
 BRNGDU
 CGO
-cspell
 docgen
 gofmt
 goreleaser
