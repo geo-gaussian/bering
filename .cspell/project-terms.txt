@@ -105,3 +105,4 @@ typrelid
 GISURL
 isready
 timestamptz
+plpgsql
