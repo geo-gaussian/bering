@@ -1,0 +1,14 @@
+[
+  {
+    "schema": "public",
+    "name": "hstore",
+    "version": "1.8",
+    "comment": ""
+  },
+  {
+    "schema": "public",
+    "name": "postgis",
+    "version": "3.5.0",
+    "comment": "Spatial \"types\""
+  }
+]

@@ -40,6 +40,12 @@ func inspectCatalog(ctx context.Context, session catalogSession, database *schem
 	if err := inspectEnums(ctx, session, schemas); err != nil {
 		return err
 	}
+	if err := inspectSequences(ctx, session, schemas); err != nil {
+		return err
+	}
+	if err := inspectExtensions(ctx, session, schemas); err != nil {
+		return err
+	}
 	for _, value := range schemas {
 		address, err := schema.NewAddress("schema", value.Name)
 		if err != nil {

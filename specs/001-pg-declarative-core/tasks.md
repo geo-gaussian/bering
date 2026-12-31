@@ -185,7 +185,7 @@ objects fail with no HCL output.
       expressions, predicates, include columns and sort/null ordering in
       `engines/postgres/indexes.go` with fixture tests (FR-104, SC-103; epic
       #5; depends on T018)
-- [ ] T021 [US2] Inspect sequences, serial/identity ownership, extensions and
+- [x] T021 [US2] Inspect sequences, serial/identity ownership, extensions and
       exclude extension-owned member objects in
       `engines/postgres/sequences.go`, `engines/postgres/extensions.go` with
       fixture tests (FR-104, FR-108, FR-109; epic #5; depends on T018)

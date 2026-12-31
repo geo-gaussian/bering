@@ -92,3 +92,4 @@ indpred
 indexrelid
 relam
 conindid
+seqtypid
