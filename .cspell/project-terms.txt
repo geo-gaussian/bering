@@ -94,3 +94,11 @@ relam
 conindid
 seqtypid
 bytea
+evtname
+polname
+polrelid
+relispartition
+tgname
+tgrelid
+tgisinternal
+typrelid
