@@ -9,11 +9,11 @@ compatibility: Requires a Bering checkout with the repository quality checks; re
 
 Read [AGENTS.md](../../../AGENTS.md), [CONTRIBUTING.md](../../../CONTRIBUTING.md),
 [DEVELOPMENT.md](../../../DEVELOPMENT.md) and
-[.specify/project.yaml](../../../.specify/project.yaml) first.
+[project.yaml](../../../project.yaml) first.
 
 ## 🏷️ Identity and Titles
 
-- Read the ticket key from `.specify/project.yaml` (`BRNG`). Ticket identifiers
+- Read the ticket key from `project.yaml` (`BRNG`). Ticket identifiers
   are `BRNG-<NNN>` where `NNN` is the GitHub issue number padded to at least
   three digits. `BRNG-000` is reserved only for the initial scaffolding and is
   retired after its PR merges.

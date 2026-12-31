@@ -10,7 +10,7 @@ compatibility: Requires a Bering checkout and the repository tooling; Spec Kit c
 Read [AGENTS.md](../../../AGENTS.md), [CONTRIBUTING.md](../../../CONTRIBUTING.md),
 [DEVELOPMENT.md](../../../DEVELOPMENT.md), the
 [constitution](../../../.specify/memory/constitution.md) and
-[.specify/project.yaml](../../../.specify/project.yaml) first.
+[project.yaml](../../../project.yaml) first.
 
 ## 🗺️ Command Selection and Review Gates
 

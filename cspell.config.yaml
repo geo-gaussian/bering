@@ -46,7 +46,7 @@ overrides:
     ignoreRegExpList:
       - '/synchronize\b/g'
       - '/actions\/upload-artifact\b/g'
-  - filename: .specify/project.yaml
+  - filename: project.yaml
     ignoreRegExpList:
       - '/BRNGDU/g'
 
