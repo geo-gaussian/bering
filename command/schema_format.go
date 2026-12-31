@@ -9,25 +9,33 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/geo-gaussian/bering/engines/postgres"
+	"github.com/geo-gaussian/bering/pkg/engine"
 	beringhcl "github.com/geo-gaussian/bering/pkg/hcl"
 	"github.com/geo-gaussian/bering/pkg/schema"
 	"github.com/spf13/cobra"
 )
 
-// Hooks keep filesystem failures deterministic in tests without weakening
-// production error handling.
+// Hooks keep filesystem failures and engine setup deterministic in tests
+// without weakening production error handling.
 var (
-	schemaStatPath     = os.Stat
-	schemaReadDir      = os.ReadDir
-	schemaReadFile     = os.ReadFile
-	schemaAbsPath      = filepath.Abs
-	schemaFormatSource = beringhcl.Format
-	schemaCreateTemp   = os.CreateTemp
-	schemaChmodTemp    = func(file *os.File, mode fs.FileMode) error { return file.Chmod(mode) }
-	schemaCloseTemp    = func(file *os.File) error { return file.Close() }
-	schemaRenamePath   = os.Rename
-	schemaRemovePath   = os.Remove
+	schemaStatPath      = os.Stat
+	schemaReadDir       = os.ReadDir
+	schemaReadFile      = os.ReadFile
+	schemaAbsPath       = filepath.Abs
+	schemaFormatSource  = beringhcl.Format
+	schemaCreateTemp    = os.CreateTemp
+	schemaChmodTemp     = func(file *os.File, mode fs.FileMode) error { return file.Chmod(mode) }
+	schemaCloseTemp     = func(file *os.File) error { return file.Close() }
+	schemaRenamePath    = os.Rename
+	schemaRemovePath    = os.Remove
+	schemaBlockDecoders = postgres.BlockDecoders
 )
+
+type schemaFormatOptions struct {
+	check     bool
+	variables []string
+}
 
 type loadedSchemaFile struct {
 	path   string
@@ -48,36 +56,71 @@ type schemaChange struct {
 }
 
 func newSchemaFormatCommand() *cobra.Command {
+	var options schemaFormatOptions
 	command := &cobra.Command{
 		Use:   "format [paths...]",
-		Short: "Canonically format schema files",
+		Short: "Validate and canonically format schema files",
 		Long: `Validate schema files and rewrite them in canonical Bering HCL format.
 
 Directories contribute their immediate .hcl and .pg.hcl files in lexical
 order. With no paths, the current directory is used.`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, arguments []string) error {
-			return runSchemaFormat(cmd, arguments)
+			return runSchemaFormat(cmd, arguments, options)
 		},
 	}
+	command.Flags().BoolVar(&options.check, "check", false, "Report unformatted files without writing changes")
+	command.Flags().StringArrayVar(
+		&options.variables, "var", nil, "Override a declared variable as name=value (repeatable)",
+	)
 	return command
 }
 
-func runSchemaFormat(cmd *cobra.Command, arguments []string) error {
-	paths, diagnostics := discoverSchemaFiles(arguments)
+func runSchemaFormat(cmd *cobra.Command, arguments []string, options schemaFormatOptions) error {
+	overrides, variableDiagnostics := beringhcl.ParseVarOverrides(options.variables)
+	paths, discoveryDiagnostics := discoverSchemaFiles(arguments)
+	diagnostics := append(variableDiagnostics, discoveryDiagnostics...)
 	if len(diagnostics) > 0 {
 		return reportSchemaFormatDiagnostics(cmd, diagnostics)
 	}
+
 	files, diagnostics := loadSchemaFiles(paths)
 	if len(diagnostics) > 0 {
 		return reportSchemaFormatDiagnostics(cmd, diagnostics)
 	}
+	parsedFiles := make([]beringhcl.ParsedFile, len(files))
+	for index, file := range files {
+		parsedFiles[index] = file.parsed
+	}
+
+	registry, err := newSchemaBlockRegistry()
+	if err != nil {
+		return reportSchemaFormatDiagnostics(cmd, []schema.Diagnostic{
+			schemaPathDiagnostic("command line", fmt.Sprintf("cannot initialise schema validators: %v", err)),
+		})
+	}
+	evaluated := beringhcl.Evaluate(parsedFiles, overrides)
+	decoded := registry.DecodeFiles(parsedFiles, evaluated)
+	diagnostics = append(decoded.Diagnostics, postgres.ValidateDirectory(decoded.Directory)...)
+	if len(diagnostics) > 0 {
+		return reportSchemaFormatDiagnostics(cmd, diagnostics)
+	}
+
 	formatted, diagnostics := formatSchemaFiles(files)
 	if len(diagnostics) > 0 {
 		return reportSchemaFormatDiagnostics(cmd, diagnostics)
 	}
 	changes := schemaFileChanges(files, formatted)
 
+	if options.check {
+		for _, change := range changes {
+			fmt.Fprintln(cmd.OutOrStdout(), change.path)
+		}
+		if len(changes) > 0 {
+			return NewExitError(1, nil)
+		}
+		return nil
+	}
 	for _, change := range changes {
 		if err := writeSchemaFileAtomic(change.path, change.content, change.mode); err != nil {
 			return reportSchemaFormatDiagnostics(cmd, []schema.Diagnostic{
@@ -86,6 +129,21 @@ func runSchemaFormat(cmd *cobra.Command, arguments []string) error {
 		}
 	}
 	return nil
+}
+
+func newSchemaBlockRegistry() (*beringhcl.BlockRegistry, error) {
+	registry := beringhcl.NewBlockRegistry()
+	descriptor := engine.EngineDescriptor{
+		Name:          "postgres",
+		Schemes:       []string{"postgres", "postgresql"},
+		FileSuffixes:  []string{".hcl", ".pg.hcl"},
+		Dialect:       "postgresql",
+		BlockDecoders: schemaBlockDecoders(),
+	}
+	if err := registry.RegisterEngine(descriptor); err != nil {
+		return nil, err
+	}
+	return registry, nil
 }
 
 func discoverSchemaFiles(arguments []string) ([]string, []schema.Diagnostic) {

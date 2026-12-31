@@ -38,6 +38,9 @@ func TestRunGeneratesMarkdownAndManPages(t *testing.T) {
 	if !strings.Contains(string(data), "bering version") {
 		t.Fatalf("markdown missing version command: %s", data)
 	}
+	if !strings.Contains(string(data), "bering schema format") {
+		t.Fatalf("markdown missing nested schema format command: %s", data)
+	}
 	entries, err := os.ReadDir(manDir)
 	if err != nil {
 		t.Fatalf("read man dir: %v", err)
@@ -133,6 +136,20 @@ func TestGenerationHookErrors(t *testing.T) {
 	}
 	if code := Run([]string{"--markdown", filepath.Join(dir, "b.md"), "--man-dir", ""}, &stdout, &stderr); code != 1 {
 		t.Fatalf("markdown subcommand hook failure code = %d, want 1", code)
+	}
+
+	// Root and first-level command succeed; the nested command fails.
+	calls = 0
+	genMarkdown = func(cmd *cobra.Command, w io.Writer, _ func(string) string) error {
+		calls++
+		if calls > 2 {
+			return boom
+		}
+		_, err := w.Write([]byte("ok\n"))
+		return err
+	}
+	if code := Run([]string{"--markdown", filepath.Join(dir, "c.md"), "--man-dir", ""}, &stdout, &stderr); code != 1 {
+		t.Fatalf("markdown nested hook failure code = %d, want 1", code)
 	}
 
 	genManTree = func(_ *cobra.Command, _ *doc.GenManHeader, _ string) error { return boom }

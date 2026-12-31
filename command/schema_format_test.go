@@ -9,14 +9,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/geo-gaussian/bering/pkg/engine"
 	"github.com/geo-gaussian/bering/pkg/schema"
 )
 
-func TestSchemaFormatReadFailure(t *testing.T) {
+type invalidBlockDecoder struct{}
+
+func (invalidBlockDecoder) BlockKind() string {
+	return "invalid"
+}
+
+func TestSchemaFormatReadAndRegistryFailures(t *testing.T) {
 	dir := t.TempDir()
 	path := copyFormatFixture(t, dir, "unformatted.hcl", "schema.hcl")
 	original := readFormatFixture(t, "unformatted.hcl")
-	replaceHook(t, &schemaReadFile, func(string) ([]byte, error) {
+	restoreReadFile := overrideHook(&schemaReadFile, func(string) ([]byte, error) {
 		return nil, errors.New("read failed")
 	})
 	var stdout, stderr bytes.Buffer
@@ -32,6 +39,19 @@ func TestSchemaFormatReadFailure(t *testing.T) {
 	}
 	if !bytes.Equal(got, original) {
 		t.Fatal("file changed after read error")
+	}
+	restoreReadFile()
+
+	replaceHook(t, &schemaBlockDecoders, func() []engine.BlockDecoder {
+		return []engine.BlockDecoder{invalidBlockDecoder{}}
+	})
+	stdout.Reset()
+	stderr.Reset()
+	if code := Execute([]string{"schema", "format", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("Execute(registry failure) = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "cannot initialise schema validators") {
+		t.Fatalf("stderr = %q", stderr.String())
 	}
 }
 

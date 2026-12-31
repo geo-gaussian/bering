@@ -145,7 +145,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       `pkg/hcl/format.go` with idempotence and LF/CRLF golden fixtures under
       `pkg/hcl/testdata/format/` (FR-106, FR-111, SC-102, SC-104; epic #3;
       depends on T009)
-- [ ] T015 [US1] Implement `bering schema format` with path discovery,
+- [x] T015 [US1] Implement `bering schema format` with path discovery,
       `--check`, repeatable `--var`, atomic writes and no-write-on-error
       behaviour in `command/schema_format.go`, `command/schema.go` with tests
       (FR-101, FR-102, FR-106, FR-111; epic #4; depends on T006, T007, T008,
