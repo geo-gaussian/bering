@@ -106,3 +106,4 @@ GISURL
 isready
 timestamptz
 plpgsql
+psql
