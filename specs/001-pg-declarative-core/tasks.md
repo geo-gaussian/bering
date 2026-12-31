@@ -196,7 +196,7 @@ objects fail with no HCL output.
 - [x] T023 [US2] Implement fail-closed unsupported object detection and
       actionable errors in `engines/postgres/unsupported.go` with tests
       (FR-104, FR-105; epic #5; depends on T017)
-- [ ] T024 [US2] Implement the `bering schema` command group and
+- [x] T024 [US2] Implement the `bering schema` command group and
       `bering schema inspect` with required `--url`, optional atomic `--output`,
       engine dispatch and failure handling in `command/schema.go`,
       `command/schema_inspect.go` with tests (FR-103, FR-105, FR-107, FR-111;

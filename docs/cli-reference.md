@@ -73,6 +73,7 @@ bering schema [flags]
 
 * [bering](#bering)	 - Bering — declarative database schema management
 * [bering schema format](#bering-schema-format)	 - Validate and canonically format schema files
+* [bering schema inspect](#bering-schema-inspect)	 - Inspect a database and render canonical Bering HCL
 
 
 ---
@@ -124,6 +125,29 @@ bering schema help [command] [flags]
 
 ```
   -h, --help   help for help
+```
+
+### SEE ALSO
+
+* [bering schema](#bering-schema)	 - Validate, format and inspect database schemas
+
+
+---
+
+## bering schema inspect
+
+Inspect a database and render canonical Bering HCL
+
+```
+bering schema inspect [flags]
+```
+
+### Options
+
+```
+  -h, --help            help for inspect
+      --output string   Write canonical HCL to a file atomically
+      --url string      PostgreSQL connection URL
 ```
 
 ### SEE ALSO

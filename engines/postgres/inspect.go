@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/geo-gaussian/bering/pkg/engine"
+	"github.com/geo-gaussian/bering/pkg/relational"
 	"github.com/geo-gaussian/bering/pkg/schema"
 	"github.com/hashicorp/hcl/v2"
 )
@@ -59,4 +60,22 @@ func inspectCatalog(ctx context.Context, session catalogSession, database *schem
 		}
 	}
 	return nil
+}
+
+// SchemasFromDatabase extracts inspected relational schema values for
+// canonical HCL rendering.
+func SchemasFromDatabase(database schema.Database) ([]relational.Schema, error) {
+	schemas := make([]relational.Schema, 0, len(database.Schemas))
+	for _, raw := range database.Schemas {
+		object, ok := raw.(Object)
+		if !ok {
+			return nil, fmt.Errorf("unsupported schema object %T", raw)
+		}
+		value, ok := object.Value.(relational.Schema)
+		if !ok {
+			return nil, fmt.Errorf("unsupported schema value %T", object.Value)
+		}
+		schemas = append(schemas, value)
+	}
+	return schemas, nil
 }
