@@ -32,6 +32,12 @@ type fakeCatalogConnection struct {
 	closeContextErr error
 }
 
+func (f *fakeCatalogTransaction) Query(
+	context.Context, string, ...any,
+) (pgx.Rows, error) {
+	return &fakeRows{}, nil
+}
+
 func (f *fakeCatalogConnection) BeginTx(
 	_ context.Context, options pgx.TxOptions,
 ) (pgx.Tx, error) {

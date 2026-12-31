@@ -173,7 +173,7 @@ objects fail with no HCL output.
       session and redacted connection errors in `engines/postgres/conn.go`,
       `engines/postgres/inspect.go` with unit tests (FR-104, FR-105; epic #5;
       depends on T006, T007)
-- [ ] T018 [US2] Inspect schemas, tables, columns, defaults, nullability and
+- [x] T018 [US2] Inspect schemas, tables, columns, defaults, nullability and
       identity/serial state in `engines/postgres/catalog.go` with fixture tests
       under `engines/postgres/testdata/catalog/` (FR-104; epic #5; depends on
       T005, T017)
