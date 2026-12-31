@@ -212,7 +212,7 @@ objects fail with no HCL output.
       extensions, serial/identity ownership and fail-closed unsupported objects
       under `engines/postgres/testdata/integration-extensions/` (FR-108,
       SC-101, SC-102; epic #6; depends on T021, T023, T025)
-- [ ] T028 [US2] Add PostGIS integration tests and fixtures for spatial columns,
+- [x] T028 [US2] Add PostGIS integration tests and fixtures for spatial columns,
       SRID/Z/M modifiers, extension-type arrays and GiST/operator-class indexes
       under `engines/postgres/testdata/integration-postgis/` (FR-109, SC-103;
       epic #6; depends on T020, T022, T025)
