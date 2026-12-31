@@ -22,8 +22,13 @@ making relevant changes.
   `make check-pr-size`; split larger work into tickets or stacked pull
   requests.
 - Open a pull request and stop there. Never merge, squash, rebase, or push to
-  `main`. Open PRs as drafts and mark ready only after checks and the
-  documentation audit pass.
+  `main`. Open every human- or agent-authored PR as a draft with all Testing
+  tick boxes already ticked, and complete the documentation audit before
+  opening or updating it. Pull requests targeting `main` run checks while
+  draft, except that GitHub native-stack upper layers cancel their own runs so
+  only the current bottom open layer proceeds; the final workflow state-sync
+  job marks a draft ready after every required job passes and returns a ready
+  PR to draft after a failure.
 - Commit subjects and PR titles start with `BRNG-<NNN>: <gerund phrase>`.
   Issue titles use `<BRNG-NNN>: <simple present/imperative phrase>`.
   Dependabot dependency updates use the `BRNGDU: ` prefix only.
@@ -54,6 +59,12 @@ making relevant changes.
 - Read [.opencode/skills/pull-request-lifecycle/SKILL.md](./.opencode/skills/pull-request-lifecycle/SKILL.md).
 - Open draft PRs using the template; include `Task:`, `Requirements:` (Stage
   scoped IDs such as `FR-101`), `Closes`/`Refs` and ticked high-level Testing
-  boxes before marking ready.
-- If review requests changes, return the PR to draft before editing, then
-  re-audit before marking ready again.
+  boxes before opening.
+- Pull requests targeting `main` run checks while draft; the final
+  cancellation-safe state-sync job marks the draft ready after all required
+  jobs pass and converts a ready PR to draft after a failure. GitHub
+  native-stack upper layers cancel their own runs until they become the bottom
+  open layer.
+- If review requests changes, return the PR to draft before editing, re-audit
+  and keep Testing boxes truthful, then push; the next successful run marks it
+  ready again. Dependabot PRs are skipped by the state sync.
