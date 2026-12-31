@@ -81,6 +81,12 @@ func (f *fakeRows) Scan(dest ...any) error {
 				return fmt.Errorf("value %d is %T, want []string", index, values[index])
 			}
 			*typed = append([]string(nil), value...)
+		case *int64:
+			value, ok := values[index].(int64)
+			if !ok {
+				return fmt.Errorf("value %d is %T, want int64", index, values[index])
+			}
+			*typed = value
 		default:
 			return fmt.Errorf("unsupported destination %T", target)
 		}

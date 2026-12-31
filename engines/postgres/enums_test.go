@@ -133,6 +133,12 @@ func TestInspectCatalogIncludesConstraintsEnumsAndIndexes(t *testing.T) {
 	indexRows := loadIndexFixture(t)
 	indexSession := indexFixtureSession(indexRows)
 	session.responses[catalogIndexesQuery] = indexSession.responses[catalogIndexesQuery]
+	sequenceRows := loadSequenceFixture(t)
+	sequenceSession := sequenceFixtureSession(sequenceRows)
+	session.responses[catalogSequencesQuery] = sequenceSession.responses[catalogSequencesQuery]
+	extensionRows := loadExtensionFixture(t)
+	extensionSession := extensionFixtureSession(extensionRows)
+	session.responses[catalogExtensionsQuery] = extensionSession.responses[catalogExtensionsQuery]
 	var database schema.Database
 	if err := inspectCatalog(context.Background(), session, &database); err != nil {
 		t.Fatalf("inspectCatalog() error = %v", err)
@@ -142,12 +148,16 @@ func TestInspectCatalogIncludesConstraintsEnumsAndIndexes(t *testing.T) {
 	}
 	publicObject := database.Schemas[2].(Object)
 	publicSchema := publicObject.Value.(relational.Schema)
-	if len(publicSchema.EnumTypes) != 2 || len(publicSchema.Tables) != 1 {
+	if len(publicSchema.EnumTypes) != 2 || len(publicSchema.Tables) != 1 ||
+		len(publicSchema.Sequences) != 2 || len(publicSchema.Extensions) != 2 {
 		t.Fatalf("public schema = %#v", publicSchema)
 	}
 	users := publicSchema.Tables[0]
 	if users.PrimaryKey == nil || len(users.ForeignKeys) != 2 ||
 		len(users.UniqueConstraints) != 2 || len(users.Checks) != 2 || len(users.Indexes) != 3 {
 		t.Fatalf("users constraints or indexes = %#v", users)
+	}
+	if len(database.Schemas[0].(Object).Value.(relational.Schema).Sequences) != 2 {
+		t.Fatal("app sequences missing from inspected database")
 	}
 }
