@@ -149,6 +149,20 @@ jobs:
     needs: [stack-gate, test]
     if: needs.stack-gate.outputs.proceed == 'true'
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: bering
+          POSTGRES_DB: bering
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -160,14 +174,21 @@ jobs:
           GOOS: freebsd
           GOARCH: amd64
         run: make build
+      - name: Seed PostgreSQL for FreeBSD inspection smoke
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: scripts/seed-postgres-service.sh "$POSTGRES_CONTAINER"
       - name: Start FreeBSD 14.5
         uses: vmactions/freebsd-vm@v1
         with:
           release: "14.5"
           sync: rsync
-      - name: Run the CLI version on FreeBSD
+          envs: STAGE1_DATABASE_URL
+      - name: Run Stage 1 smoke checks on FreeBSD
         shell: freebsd {0}
-        run: ./bin/bering version
+        env:
+          STAGE1_DATABASE_URL: postgres://postgres:bering@192.168.122.2:5432/bering?sslmode=disable
+        run: sh scripts/stage1-smoke.sh ./bin/bering "$STAGE1_DATABASE_URL"
 
   windows:
     name: Windows build and test
@@ -184,6 +205,11 @@ jobs:
         run: go build ./...
       - name: Test
         run: go test -count=1 ./...
+      - name: Build CLI
+        run: go build -o bering.exe .
+      - name: Run Stage 1 fixture smoke checks
+        shell: bash
+        run: sh scripts/stage1-smoke.sh ./bering.exe
 
   spelling:
     name: Spelling

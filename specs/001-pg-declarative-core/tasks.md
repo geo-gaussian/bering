@@ -234,7 +234,7 @@ VM and Windows CI and compare outputs byte-for-byte.
       `pkg/hcl/testdata/line-endings/`, `pkg/hcl/format_test.go` and
       `pkg/relational/testdata/types/` (FR-107, SC-102; epic #6; depends on
       T009, T014, T016, T024)
-- [ ] T030 [US3] Extend `.github/workflows/builder.yaml` and
+- [x] T030 [US3] Extend `.github/workflows/builder.yaml` and
       `.forgejo/workflows/builder.yaml` with FreeBSD VM formatting/inspect
       smoke checks and Windows test/build jobs using the Stage 1 fixtures
       (FR-107, SC-102; epic #6; depends on T015, T024, T025, T029)

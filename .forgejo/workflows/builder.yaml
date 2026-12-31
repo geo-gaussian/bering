@@ -68,12 +68,57 @@ jobs:
       - name: Run tests with the per-package coverage gate
         run: make coverage-gate
 
+  freebsd:
+    name: FreeBSD smoke (amd64)
+    runs-on: geo-gaussian
+    needs: [test]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build the CLI for FreeBSD amd64
+        env:
+          GOOS: freebsd
+          GOARCH: amd64
+        run: make build
+      - name: Start FreeBSD 14.5
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.5"
+          sync: rsync
+      - name: Run Stage 1 smoke checks on FreeBSD
+        shell: freebsd {0}
+        run: sh scripts/stage1-smoke.sh ./bin/bering
+
+  windows:
+    name: Windows build and test
+    runs-on: windows-latest
+    needs: [test]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test -count=1 ./...
+      - name: Build CLI
+        run: go build -o bering.exe .
+      - name: Run Stage 1 fixture smoke checks
+        shell: bash
+        run: sh scripts/stage1-smoke.sh ./bering.exe
+
   pull-request-state:
     name: Pull request state
     if: always() && !cancelled() && github.event_name == 'pull_request'
     runs-on: geo-gaussian
     timeout-minutes: 5
-    needs: [lint, test]
+    needs: [lint, test, freebsd, windows]
     permissions:
       contents: read
       pull-requests: write
@@ -95,6 +140,6 @@ jobs:
           RESULT_LINT: ${{ needs.lint.result }}
           RESULT_SPELLING: skipped
           RESULT_TEST: ${{ needs.test.result }}
-          RESULT_FREEBSD: skipped
-          RESULT_WINDOWS: skipped
+          RESULT_FREEBSD: ${{ needs.freebsd.result }}
+          RESULT_WINDOWS: ${{ needs.windows.result }}
         run: scripts/quality-checks/sync-pull-request-state.sh
