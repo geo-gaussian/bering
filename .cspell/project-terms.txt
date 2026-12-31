@@ -79,3 +79,16 @@ conrelid
 confrelid
 confupdtype
 enumtypid
+opclasses
+indisunique
+amname
+indkey
+indrelid
+indnkeyatts
+opcname
+indclass
+indoption
+indpred
+indexrelid
+relam
+conindid

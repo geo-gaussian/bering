@@ -181,7 +181,7 @@ objects fail with no HCL output.
       and enum types in `engines/postgres/constraints.go`,
       `engines/postgres/enums.go` with fixture tests (FR-104, FR-108; epic #5;
       depends on T018)
-- [ ] T020 [US2] Inspect indexes including access methods, operator classes,
+- [x] T020 [US2] Inspect indexes including access methods, operator classes,
       expressions, predicates, include columns and sort/null ordering in
       `engines/postgres/indexes.go` with fixture tests (FR-104, SC-103; epic
       #5; depends on T018)

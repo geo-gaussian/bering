@@ -121,7 +121,7 @@ func TestInspectEnumsErrors(t *testing.T) {
 	})
 }
 
-func TestInspectCatalogIncludesConstraintsAndEnums(t *testing.T) {
+func TestInspectCatalogIncludesConstraintsEnumsAndIndexes(t *testing.T) {
 	fixture := loadCatalogFixture(t)
 	session := fixtureCatalogSession(fixture)
 	constraintRows := loadConstraintFixture(t)
@@ -130,6 +130,9 @@ func TestInspectCatalogIncludesConstraintsAndEnums(t *testing.T) {
 	enumRows := loadEnumFixture(t)
 	enumSession := enumFixtureSession(enumRows)
 	session.responses[catalogEnumsQuery] = enumSession.responses[catalogEnumsQuery]
+	indexRows := loadIndexFixture(t)
+	indexSession := indexFixtureSession(indexRows)
+	session.responses[catalogIndexesQuery] = indexSession.responses[catalogIndexesQuery]
 	var database schema.Database
 	if err := inspectCatalog(context.Background(), session, &database); err != nil {
 		t.Fatalf("inspectCatalog() error = %v", err)
@@ -144,7 +147,7 @@ func TestInspectCatalogIncludesConstraintsAndEnums(t *testing.T) {
 	}
 	users := publicSchema.Tables[0]
 	if users.PrimaryKey == nil || len(users.ForeignKeys) != 2 ||
-		len(users.UniqueConstraints) != 2 || len(users.Checks) != 2 {
-		t.Fatalf("users constraints = %#v", users)
+		len(users.UniqueConstraints) != 2 || len(users.Checks) != 2 || len(users.Indexes) != 3 {
+		t.Fatalf("users constraints or indexes = %#v", users)
 	}
 }
