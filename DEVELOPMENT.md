@@ -2,13 +2,35 @@
 
 ## 🧰 Setup
 
-Requires Go 1.26+, POSIX `sh`, `make` and `awk`. Spec Kit managed assets live
+Requires Go 1.26.5, POSIX `sh`, `make` and `awk`. Spec Kit managed assets live
 under `.specify/` and are initialised with the `opencode` integration.
 
 Spelling is checked in GitHub CI through the pinned Panini reusable workflow.
 To run `make check-spelling` locally, install Bun 1.5.0 and link the Panini CLI
 from a Panini checkout. The Forgejo workflow omits spelling because Panini
 currently exposes a GitHub Actions reusable workflow.
+
+## 🧱 Repository Layout
+
+- `main.go` composition root registers built-in engines through `pkg/engine`
+  and runs `command.Execute`.
+- `command/` contains thin Cobra commands (`version`, `schema format`,
+  `schema inspect`) that resolve engines and call engine contracts only.
+- `pkg/schema/` holds the engine-neutral object graph, addresses and
+  diagnostics.
+- `pkg/engine/` holds the registry, capabilities, operation contracts,
+  validation/render hooks and unsupported-operation errors.
+- `pkg/hcl/` implements Bering HCL v1 loading, evaluation, references,
+  diagnostics, formatting and canonical relational writing.
+- `pkg/relational/` holds shared relational objects, validation and the generic
+  type parser.
+- `pkg/redact/` redacts URL credentials and secret values from diagnostics.
+- `engines/postgres/` owns PostgreSQL dialect blocks, read-only catalog
+  inspection, validation and rendering.
+- `internal/docgen/` generates the CLI reference and man pages;
+  `internal/testdb/` gates integration tests; `scripts/` holds build, install,
+  smoke and quality-check programs.
+- Golden fixtures live under per-package `testdata/` directories.
 
 ## ✅ Checks
 
@@ -24,6 +46,7 @@ make check-platforms
 make vet
 make test
 make coverage-gate
+make check-pr-size
 ```
 
 - `make docs` regenerates `docs/cli-reference.md` and man pages from the
@@ -32,6 +55,38 @@ make coverage-gate
   (main packages and generated code excluded).
 - `make check-platforms` cross-compiles FreeBSD (primary), Windows, Linux and
   macOS targets.
+- `make check-pr-size` enforces the 20-file and 800-added-line pull request
+  limit.
+
+## 🧪 Integration Tests
+
+PostgreSQL and PostGIS integration tests are gated by environment variables and
+skip cleanly when unset. Invalid or unsupported configured URLs fail tests.
+
+```sh
+BERING_TEST_DATABASE_URL="postgres://user:password@host:5432/test" \
+  go test -race -count=1 ./...
+BERING_TEST_POSTGIS_URL="postgres://user:password@host:5432/postgis" \
+  go test -race -count=1 ./...
+```
+
+Normal unit tests never require Docker, Python or a database daemon. GitHub CI
+runs both suites against pinned `postgres:16-alpine` and
+`postgis/postgis:16-3.4` service containers. Locally, any PostgreSQL 16 and
+PostGIS server matching those URLs is sufficient; seed scripts under
+`engines/postgres/testdata/integration/` reset fixture schemas between runs.
+See [the Stage 1 quickstart](./specs/001-pg-declarative-core/quickstart.md)
+for container and validation examples.
+
+## 🖥️ Platform Verification
+
+- `make check-platforms` cross-builds and vets FreeBSD, Windows, Linux and
+  macOS targets with `CGO_ENABLED=0` release builds.
+- GitHub CI runs `scripts/stage1-smoke.sh` on a FreeBSD 14.5 VM (with seeded
+  PostgreSQL inspection) and on Windows after building and testing.
+- `scripts/stage1-smoke.sh BINARY [DATABASE_URL]` can be run locally against a
+  built binary to check formatting, `--check`, atomic rewrite and optional
+  database inspection.
 
 ## 🧭 Spec-Driven Work
 
@@ -76,6 +131,12 @@ Stages.
 - British English; emoji headings at levels 1–3.
 - Relative links for repository documents; keep generated CLI reference in
   sync with `make docs`.
+- Update `README.md`, `ARCHITECTURE.md` as-built notes and `DEVELOPMENT.md`
+  whenever verified commands, packages, platform behaviour or limitations
+  change.
+- Keep `docs/bering-hcl-v1.md` aligned with the implemented language and
+  upgrade `THIRD_PARTY_NOTICES.md` whenever `go.mod` dependencies or versions
+  change.
 - Never state unverified behaviour as supported.
 
 ## 🪝 Optional Git Hook

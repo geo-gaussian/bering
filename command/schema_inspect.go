@@ -20,7 +20,12 @@ func newSchemaInspectCommand(registry *engine.Registry) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "inspect",
 		Short: "Inspect a database and render canonical Bering HCL",
-		Args:  cobra.NoArgs,
+		Long: `Inspect a PostgreSQL database read-only and render canonical Bering HCL v1.
+
+The connection URL must use the postgres:// or postgresql:// scheme.
+Unsupported managed objects fail closed without writing HCL, and credentials
+in URLs and diagnostics are redacted.`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runSchemaInspect(cmd, options, registry)
 		},

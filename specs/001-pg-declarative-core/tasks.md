@@ -268,7 +268,7 @@ SQL-free.
 **Purpose**: Documentation currency, generated CLI reference and Stage 1 exit
 evidence.
 
-- [ ] T032 [P] Update `README.md`, `ARCHITECTURE.md` as-built notes,
+- [x] T032 [P] Update `README.md`, `ARCHITECTURE.md` as-built notes,
       `DEVELOPMENT.md` and generated `docs/cli-reference.md` (via `make docs`)
       for new commands, packages and dependency licence records (FR-104,
       FR-105, FR-107, FR-110, FR-111; epic #6; depends on T015, T024)
