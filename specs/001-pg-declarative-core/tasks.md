@@ -230,7 +230,7 @@ FreeBSD-first and Windows-supported platforms.
 **Independent Test**: run fixture formatting/validation/inspection on FreeBSD
 VM and Windows CI and compare outputs byte-for-byte.
 
-- [ ] T029 [US3] Add CRLF/LF and Windows path fixture tests across
+- [x] T029 [US3] Add CRLF/LF and Windows path fixture tests across
       `pkg/hcl/testdata/line-endings/`, `pkg/hcl/format_test.go` and
       `pkg/relational/testdata/types/` (FR-107, SC-102; epic #6; depends on
       T009, T014, T016, T024)
