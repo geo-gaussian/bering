@@ -11,6 +11,6 @@ func newSchemaCommand() *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	command.AddCommand(newSchemaFormatCommand())
+	command.AddCommand(newSchemaFormatCommand(), newSchemaInspectCommand())
 	return command
 }
