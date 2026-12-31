@@ -23,6 +23,7 @@ bering [flags]
 
 ### SEE ALSO
 
+* [bering schema](#bering-schema)	 - Validate, format and inspect database schemas
 * [bering version](#bering-version)	 - Print version information
 
 
@@ -50,6 +51,84 @@ bering help [command] [flags]
 ### SEE ALSO
 
 * [bering](#bering)	 - Bering — declarative database schema management
+
+
+---
+
+## bering schema
+
+Validate, format and inspect database schemas
+
+```
+bering schema [flags]
+```
+
+### Options
+
+```
+  -h, --help   help for schema
+```
+
+### SEE ALSO
+
+* [bering](#bering)	 - Bering — declarative database schema management
+* [bering schema format](#bering-schema-format)	 - Validate and canonically format schema files
+
+
+---
+
+## bering schema format
+
+Validate and canonically format schema files
+
+### Synopsis
+
+Validate schema files and rewrite them in canonical Bering HCL format.
+
+Directories contribute their immediate .hcl and .pg.hcl files in lexical
+order. With no paths, the current directory is used.
+
+```
+bering schema format [paths...] [flags]
+```
+
+### Options
+
+```
+      --check             Report unformatted files without writing changes
+  -h, --help              help for format
+      --var stringArray   Override a declared variable as name=value (repeatable)
+```
+
+### SEE ALSO
+
+* [bering schema](#bering-schema)	 - Validate, format and inspect database schemas
+
+
+---
+
+## bering schema help
+
+Help about any command
+
+### Synopsis
+
+Help provides help for any command in the application.
+Simply type schema help [path to command] for full details.
+
+```
+bering schema help [command] [flags]
+```
+
+### Options
+
+```
+  -h, --help   help for help
+```
+
+### SEE ALSO
+
+* [bering schema](#bering-schema)	 - Validate, format and inspect database schemas
 
 
 ---

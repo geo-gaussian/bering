@@ -96,16 +96,26 @@ func writeMarkdown(path, binary string) error {
 	if err := genMarkdown(root, &out, anchorLink); err != nil {
 		return err
 	}
-	for _, sub := range root.Commands() {
-		out.WriteString("\n---\n\n")
-		if err := genMarkdown(sub, &out, anchorLink); err != nil {
-			return err
-		}
+	if err := writeMarkdownCommands(root, &out); err != nil {
+		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
 	return os.WriteFile(path, []byte(out.String()), 0o644)
+}
+
+func writeMarkdownCommands(parent *cobra.Command, out *strings.Builder) error {
+	for _, sub := range parent.Commands() {
+		out.WriteString("\n---\n\n")
+		if err := genMarkdown(sub, out, anchorLink); err != nil {
+			return err
+		}
+		if err := writeMarkdownCommands(sub, out); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func anchorLink(file string) string {

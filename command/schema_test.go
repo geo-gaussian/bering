@@ -195,17 +195,20 @@ func TestSchemaFormatWritesAtomicallyAndIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestSchemaFormatDefaultPath(t *testing.T) {
+func TestSchemaFormatDefaultPathAndVariables(t *testing.T) {
 	dir := t.TempDir()
 	dirty := copyFormatFixture(t, dir, "unformatted.hcl", "schema.hcl")
 	expected := readFormatFixture(t, "canonical.hcl")
 	t.Chdir(dir)
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format"}, &stdout, &stderr); code != 0 {
-		t.Fatalf("Execute(format) = %d, stderr: %s", code, stderr.String())
+	code := Execute([]string{
+		"schema", "format", "--var", "label=app", "--var", "enabled=false",
+	}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("Execute(format --var) = %d, stderr: %s", code, stderr.String())
 	}
 	if stdout.Len() != 0 || stderr.Len() != 0 {
-		t.Fatalf("format output stdout=%q stderr=%q", stdout.String(), stderr.String())
+		t.Fatalf("format --var output stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
 	got, err := os.ReadFile(dirty)
 	if err != nil {
@@ -216,34 +219,116 @@ func TestSchemaFormatDefaultPath(t *testing.T) {
 	}
 }
 
-func TestSchemaFormatInvalidSyntaxWritesNothing(t *testing.T) {
+func TestSchemaFormatVariableErrors(t *testing.T) {
 	dir := t.TempDir()
-	invalid := copyFormatFixture(t, dir, "invalid_syntax.hcl", "invalid.hcl")
+	path := copyFormatFixture(t, dir, "unformatted.hcl", "schema.hcl")
+	original := readFormatFixture(t, "unformatted.hcl")
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{name: "malformed", args: []string{"--var", "label"}, want: "expected name=value"},
+		{name: "duplicate", args: []string{"--var", "label=a", "--var", "label=b"}, want: "duplicate --var"},
+		{name: "unknown", args: []string{"--var", "missing=x"}, want: "unknown variable override"},
+		{name: "conversion", args: []string{"--var", "enabled=not-bool"}, want: "invalid value for variable"},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			arguments := append([]string{"schema", "format"}, testCase.args...)
+			arguments = append(arguments, path)
+			if code := Execute(arguments, &stdout, &stderr); code != 1 {
+				t.Fatalf("Execute() = %d, want 1", code)
+			}
+			if !strings.Contains(stderr.String(), testCase.want) {
+				t.Fatalf("stderr = %q, want %q", stderr.String(), testCase.want)
+			}
+			if strings.HasPrefix(stderr.String(), "Error:") {
+				t.Fatalf("diagnostics must not have an Error prefix: %q", stderr.String())
+			}
+			got, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("read file: %v", err)
+			}
+			if !bytes.Equal(got, original) {
+				t.Fatalf("file changed on error:\n%s", got)
+			}
+		})
+	}
+}
+
+func TestSchemaFormatInvalidInputsWriteNothing(t *testing.T) {
+	cases := []struct {
+		name    string
+		fixture string
+		want    string
+	}{
+		{name: "syntax", fixture: "invalid_syntax.hcl", want: "invalid.hcl:"},
+		{name: "semantic", fixture: "invalid_semantic.hcl", want: `references unknown schema "missing"`},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			dir := t.TempDir()
+			invalid := copyFormatFixture(t, dir, testCase.fixture, "invalid.hcl")
+			dirty := copyFormatFixture(t, dir, "unformatted.hcl", "dirty.hcl")
+			originalDirty := readFormatFixture(t, "unformatted.hcl")
+			var stdout, stderr bytes.Buffer
+			if code := Execute([]string{"schema", "format", dir}, &stdout, &stderr); code != 1 {
+				t.Fatalf("Execute() = %d, want 1", code)
+			}
+			if !strings.Contains(stderr.String(), testCase.want) {
+				t.Fatalf("stderr = %q, want %q", stderr.String(), testCase.want)
+			}
+			if strings.HasPrefix(stderr.String(), "Error:") {
+				t.Fatalf("diagnostics must not have an Error prefix: %q", stderr.String())
+			}
+			got, err := os.ReadFile(dirty)
+			if err != nil {
+				t.Fatalf("read dirty file: %v", err)
+			}
+			if !bytes.Equal(got, originalDirty) {
+				t.Fatalf("dirty file changed despite invalid input:\n%s", got)
+			}
+			invalidGot, err := os.ReadFile(invalid)
+			if err != nil {
+				t.Fatalf("read invalid file: %v", err)
+			}
+			if !bytes.Equal(invalidGot, readFormatFixture(t, testCase.fixture)) {
+				t.Fatal("invalid file was changed")
+			}
+		})
+	}
+}
+
+func TestSchemaFormatCheckMode(t *testing.T) {
+	dir := t.TempDir()
 	dirty := copyFormatFixture(t, dir, "unformatted.hcl", "dirty.hcl")
-	originalDirty := readFormatFixture(t, "unformatted.hcl")
+	clean := copyFormatFixture(t, dir, "second.hcl", "clean.hcl")
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", dir}, &stdout, &stderr); code != 1 {
-		t.Fatalf("Execute() = %d, want 1", code)
+	if code := Execute([]string{"schema", "format", "--check", dir}, &stdout, &stderr); code != 1 {
+		t.Fatalf("Execute(--check dirty) = %d, want 1", code)
 	}
-	if !strings.Contains(stderr.String(), "invalid.hcl:") {
-		t.Fatalf("stderr = %q, want source diagnostic", stderr.String())
+	if stdout.String() != dirty+"\n" {
+		t.Fatalf("--check stdout = %q, want %q", stdout.String(), dirty+"\n")
 	}
-	if strings.HasPrefix(stderr.String(), "Error:") {
-		t.Fatalf("diagnostics must not have an Error prefix: %q", stderr.String())
+	if stderr.Len() != 0 {
+		t.Fatalf("--check stderr = %q, want empty", stderr.String())
 	}
 	got, err := os.ReadFile(dirty)
 	if err != nil {
 		t.Fatalf("read dirty file: %v", err)
 	}
-	if !bytes.Equal(got, originalDirty) {
-		t.Fatalf("dirty file changed despite invalid input:\n%s", got)
+	if !bytes.Equal(got, readFormatFixture(t, "unformatted.hcl")) {
+		t.Fatal("--check modified dirty file")
 	}
-	invalidGot, err := os.ReadFile(invalid)
-	if err != nil {
-		t.Fatalf("read invalid file: %v", err)
+	stdout.Reset()
+	stderr.Reset()
+	if code := Execute([]string{"schema", "format", "--check", clean}, &stdout, &stderr); code != 0 {
+		t.Fatalf("Execute(--check clean) = %d, stderr: %s", code, stderr.String())
 	}
-	if !bytes.Equal(invalidGot, readFormatFixture(t, "invalid_syntax.hcl")) {
-		t.Fatal("invalid file was changed")
+	if stdout.Len() != 0 || stderr.Len() != 0 {
+		t.Fatalf("--check clean output stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
 }
 
