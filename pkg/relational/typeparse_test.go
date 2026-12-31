@@ -4,45 +4,53 @@ import (
 	"bufio"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
 func TestParseTypeValidFixtures(t *testing.T) {
-	file, err := os.Open("testdata/types/valid.txt")
-	if err != nil {
-		t.Fatalf("open fixture: %v", err)
-	}
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
-	lineNumber := 0
-	for scanner.Scan() {
-		lineNumber++
-		line := scanner.Text()
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		parts := strings.Split(line, "\t")
-		if len(parts) != 2 {
-			t.Fatalf("line %d: expected 2 tab-separated fields: %q", lineNumber, line)
-		}
-		parsed, err := ParseType(parts[0])
-		if err != nil {
-			t.Fatalf("line %d ParseType(%q) error = %v", lineNumber, parts[0], err)
-		}
-		if got := parsed.String(); got != parts[1] {
-			t.Fatalf("line %d ParseType(%q).String() = %q, want %q", lineNumber, parts[0], got, parts[1])
-		}
-		reparsed, err := ParseType(parsed.String())
-		if err != nil {
-			t.Fatalf("line %d reparse error = %v", lineNumber, err)
-		}
-		if reparsed.String() != parsed.String() || !equalTypeRef(reparsed, parsed) {
-			t.Fatalf("line %d round-trip mismatch: %#v vs %#v", lineNumber, reparsed, parsed)
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		t.Fatalf("scan fixture: %v", err)
+	for _, fixturePath := range []string{
+		filepath.Join("testdata", "types", "valid.txt"),
+		filepath.Join("testdata", "types", "valid_crlf.txt"),
+	} {
+		t.Run(filepath.Base(fixturePath), func(t *testing.T) {
+			file, err := os.Open(fixturePath)
+			if err != nil {
+				t.Fatalf("open fixture: %v", err)
+			}
+			defer file.Close()
+			scanner := bufio.NewScanner(file)
+			lineNumber := 0
+			for scanner.Scan() {
+				lineNumber++
+				line := scanner.Text()
+				if strings.HasPrefix(line, "#") {
+					continue
+				}
+				parts := strings.Split(line, "\t")
+				if len(parts) != 2 {
+					t.Fatalf("line %d: expected 2 tab-separated fields: %q", lineNumber, line)
+				}
+				parsed, err := ParseType(parts[0])
+				if err != nil {
+					t.Fatalf("line %d ParseType(%q) error = %v", lineNumber, parts[0], err)
+				}
+				if got := parsed.String(); got != parts[1] {
+					t.Fatalf("line %d ParseType(%q).String() = %q, want %q", lineNumber, parts[0], got, parts[1])
+				}
+				reparsed, err := ParseType(parsed.String())
+				if err != nil {
+					t.Fatalf("line %d reparse error = %v", lineNumber, err)
+				}
+				if reparsed.String() != parsed.String() || !equalTypeRef(reparsed, parsed) {
+					t.Fatalf("line %d round-trip mismatch: %#v vs %#v", lineNumber, reparsed, parsed)
+				}
+			}
+			if err := scanner.Err(); err != nil {
+				t.Fatalf("scan fixture: %v", err)
+			}
+		})
 	}
 }
 
@@ -60,25 +68,32 @@ func equalTypeRef(left, right TypeRef) bool {
 }
 
 func TestParseTypeInvalidFixtures(t *testing.T) {
-	file, err := os.Open("testdata/types/invalid.txt")
-	if err != nil {
-		t.Fatalf("open fixture: %v", err)
-	}
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
-	lineNumber := 0
-	for scanner.Scan() {
-		lineNumber++
-		input := scanner.Text()
-		if strings.HasPrefix(input, "#") {
-			continue
-		}
-		if _, err := ParseType(input); !errors.Is(err, ErrInvalidType) {
-			t.Fatalf("line %d ParseType(%q) error = %v, want ErrInvalidType", lineNumber, input, err)
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		t.Fatalf("scan fixture: %v", err)
+	for _, fixturePath := range []string{
+		filepath.Join("testdata", "types", "invalid.txt"),
+		filepath.Join("testdata", "types", "invalid_crlf.txt"),
+	} {
+		t.Run(filepath.Base(fixturePath), func(t *testing.T) {
+			file, err := os.Open(fixturePath)
+			if err != nil {
+				t.Fatalf("open fixture: %v", err)
+			}
+			defer file.Close()
+			scanner := bufio.NewScanner(file)
+			lineNumber := 0
+			for scanner.Scan() {
+				lineNumber++
+				input := scanner.Text()
+				if strings.HasPrefix(input, "#") {
+					continue
+				}
+				if _, err := ParseType(input); !errors.Is(err, ErrInvalidType) {
+					t.Fatalf("line %d ParseType(%q) error = %v, want ErrInvalidType", lineNumber, input, err)
+				}
+			}
+			if err := scanner.Err(); err != nil {
+				t.Fatalf("scan fixture: %v", err)
+			}
+		})
 	}
 }
 
