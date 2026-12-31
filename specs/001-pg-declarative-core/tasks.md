@@ -204,7 +204,7 @@ objects fail with no HCL output.
 - [x] T025 [P] [US2] Build the environment-gated PostgreSQL/PostGIS integration
       harness in `internal/testdb/` with unit tests for gating and skip
       behaviour (FR-104, SC-101, SC-102, SC-103; epic #6; depends on T001)
-- [ ] T026 [US2] Add PostgreSQL core-schema integration tests and golden
+- [x] T026 [US2] Add PostgreSQL core-schema integration tests and golden
       round-trip fixtures under `engines/postgres/testdata/integration/`
       covering inspect → HCL → inspect equivalence (FR-104, SC-101, SC-102;
       epic #6; depends on T018, T019, T020, T022, T023, T024, T025)

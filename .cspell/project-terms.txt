@@ -103,3 +103,5 @@ tgrelid
 tgisinternal
 typrelid
 GISURL
+isready
+timestamptz
