@@ -25,13 +25,23 @@ Stage in the BRD.
 
 - One ticket per PR, at most 20 changed files and 800 added lines excluding
   `testdata/`. The `BRNG-000` bootstrap PR is exempt.
-- Split larger work into follow-up tickets or stacked pull requests.
+- Split larger work into follow-up tickets or stacked pull requests. When
+  stacked pull requests are needed, use a native stack; only the current bottom
+  open layer runs pull-request checks, and upper layers cancel their own
+  workflow run until they become the bottom layer.
 - PR descriptions follow the template: a short Summary (≤ 600 characters, at
   most three bullets), `Task:`, `Requirements:`, `Closes`/`Refs`, tick-box
   Testing items and brief Impact/Documentation notes.
-- PRs are opened as drafts. Tick all Testing items only when verified, and do
-  not mark ready until the full check pipeline passes and the documentation
-  audit is complete.
+- PRs are opened as drafts with all Testing tick boxes already ticked after
+  local verification and documentation audit. Pull requests targeting `main`
+  run checks while draft, except that GitHub native-stack upper layers cancel
+  their own runs: a final cancellation-safe state-sync job marks the PR ready
+  after every required job passes and returns a ready PR to draft after a
+  failure. Dependabot opens its own updates ready for review and is skipped by
+  the state sync; review them and merge only after CI.
+- If review requests changes, return the PR to draft before editing, re-audit
+  documentation and Testing boxes, then push; the next successful run marks it
+  ready again.
 
 ## 🏷️ Stage Vocabulary
 

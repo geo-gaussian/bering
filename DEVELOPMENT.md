@@ -55,12 +55,20 @@ Stages.
 2. Implement, test and run relevant checks locally.
 3. Push and open a draft PR using the template with `Task:`,
    `Requirements:`, `Closes`/`Refs`, Summary, Testing and Impact sections.
-4. Tick Testing items as verification completes; audit documentation for
-   relevance, currency and consistency.
-5. Mark ready only when all checks pass. Tests and engine changes run unit
-   tests, coverage, cross-platform builds and PostgreSQL integration tests
-   where available.
-6. If review requests changes, return the PR to draft before editing.
+4. Audit documentation for relevance, currency and consistency, and tick all
+   Testing boxes before opening the PR because the description check requires
+   them even in drafts.
+5. Pull requests targeting `main` run checks while draft. A final
+   cancellation-safe `pull-request-state` job marks the draft ready when every
+   required job succeeds and returns a ready PR to draft when any required job
+   fails; it skips cancelled runs, non-`main` targets, fork PRs and Dependabot
+   updates. On GitHub a leading `stack-gate` job reads native stack metadata
+   and lets only the current bottom open layer proceed; upper stack layers
+   cancel their own workflow run until they become the bottom layer. Forgejo
+   has no native stack metadata and keeps its direct `main` branch filter.
+6. If review requests changes, return the PR to draft before editing, re-audit
+   documentation and Testing boxes, then push; the next successful run marks
+   it ready again.
 7. Never merge, squash, rebase or push to `main`.
 
 ## 📝 Documentation Style
