@@ -138,6 +138,14 @@ bering schema help [command] [flags]
 
 Inspect a database and render canonical Bering HCL
 
+### Synopsis
+
+Inspect a PostgreSQL database read-only and render canonical Bering HCL v1.
+
+The connection URL must use the postgres:// or postgresql:// scheme.
+Unsupported managed objects fail closed without writing HCL, and credentials
+in URLs and diagnostics are redacted.
+
 ```
 bering schema inspect [flags]
 ```

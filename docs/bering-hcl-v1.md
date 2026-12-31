@@ -1,6 +1,6 @@
 # 📘 Bering HCL v1 Language Specification
 
-**Status:** Reviewed Stage 1 specification draft
+**Status:** Reviewed Stage 1 specification
 **Version:** 1.0
 **Applies to:** Bering HCL v1 with the PostgreSQL dialect
 
