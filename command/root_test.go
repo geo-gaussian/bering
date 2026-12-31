@@ -8,8 +8,8 @@ import (
 
 func TestExecuteNoArgumentsShowsHelp(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Execute(nil, &stdout, &stderr); code != 0 {
-		t.Fatalf("Execute() = %d, want 0; stderr: %s", code, stderr.String())
+	if code := Execute(nil, nil, &stdout, &stderr); code != 0 {
+		t.Fatalf("Execute(nil, ) = %d, want 0; stderr: %s", code, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "Bering manages database schemas as code") {
 		t.Fatalf("stdout missing help text: %q", stdout.String())
@@ -21,8 +21,8 @@ func TestExecuteNoArgumentsShowsHelp(t *testing.T) {
 
 func TestExecuteVersion(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"version"}, &stdout, &stderr); code != 0 {
-		t.Fatalf("Execute() = %d, want 0; stderr: %s", code, stderr.String())
+	if code := Execute(nil, []string{"version"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("Execute(nil, ) = %d, want 0; stderr: %s", code, stderr.String())
 	}
 	want := "bering dev\ncommit: none\nbuilt: unknown\n"
 	if stdout.String() != want {
@@ -32,8 +32,8 @@ func TestExecuteVersion(t *testing.T) {
 
 func TestExecuteUnknownCommandReturnsError(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"missing"}, &stdout, &stderr); code != 1 {
-		t.Fatalf("Execute() = %d, want 1", code)
+	if code := Execute(nil, []string{"missing"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("Execute(nil, ) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), `unknown command "missing"`) {
 		t.Fatalf("stderr = %q, want unknown command error", stderr.String())
@@ -42,8 +42,8 @@ func TestExecuteUnknownCommandReturnsError(t *testing.T) {
 
 func TestExecuteVersionRejectsArguments(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"version", "extra"}, &stdout, &stderr); code != 1 {
-		t.Fatalf("Execute() = %d, want 1", code)
+	if code := Execute(nil, []string{"version", "extra"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("Execute(nil, ) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "unknown command") && !strings.Contains(stderr.String(), "accepts 0 arg") {
 		t.Fatalf("stderr = %q, want argument error", stderr.String())

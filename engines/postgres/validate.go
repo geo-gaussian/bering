@@ -3,6 +3,7 @@ package postgres
 import (
 	"sort"
 
+	"github.com/geo-gaussian/bering/pkg/engine"
 	"github.com/geo-gaussian/bering/pkg/relational"
 	"github.com/geo-gaussian/bering/pkg/schema"
 	"github.com/hashicorp/hcl/v2"
@@ -87,4 +88,14 @@ func ValidateDirectory(directory *schema.SchemaDirectory) []schema.Diagnostic {
 		return nil
 	}
 	return ValidateObjects(directory.Objects)
+}
+
+// Validator implements the engine validation hook for PostgreSQL objects.
+type Validator struct{}
+
+var _ engine.SchemaValidator = Validator{}
+
+// ValidateDirectory validates decoded PostgreSQL schema objects.
+func (Validator) ValidateDirectory(directory *schema.SchemaDirectory) []schema.Diagnostic {
+	return ValidateDirectory(directory)
 }

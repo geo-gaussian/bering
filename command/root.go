@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/geo-gaussian/bering/pkg/engine"
 	"github.com/spf13/cobra"
 )
 
@@ -16,8 +17,9 @@ var (
 	BuildDate = "unknown"
 )
 
-// NewRootCommand builds the root Bering command tree.
-func NewRootCommand() *cobra.Command {
+// NewRootCommand builds the root Bering command tree using registry.
+func NewRootCommand(registry *engine.Registry) *cobra.Command {
+	registry = normalizeRegistry(registry)
 	root := &cobra.Command{
 		Use:   "bering",
 		Short: "Bering — declarative database schema management",
@@ -31,14 +33,15 @@ plans or applies migrations. PostgreSQL is the first supported engine.`,
 			return cmd.Help()
 		},
 	}
-	root.AddCommand(newVersionCommand(), newSchemaCommand())
+	root.AddCommand(newVersionCommand(), newSchemaCommand(registry))
 	return root
 }
 
-// Execute runs the CLI with the given arguments and returns the process exit
-// code. Diagnostics are written to stderr and normal output to stdout.
-func Execute(args []string, stdout, stderr io.Writer) int {
-	root := NewRootCommand()
+// Execute runs the CLI with the given registry and arguments and returns the
+// process exit code. Diagnostics are written to stderr and normal output to
+// stdout.
+func Execute(registry *engine.Registry, args []string, stdout, stderr io.Writer) int {
+	root := NewRootCommand(registry)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	root.SetArgs(args)
@@ -50,4 +53,11 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 		return ExitCode(err)
 	}
 	return 0
+}
+
+func normalizeRegistry(registry *engine.Registry) *engine.Registry {
+	if registry == nil {
+		return engine.NewRegistry()
+	}
+	return registry
 }

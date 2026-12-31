@@ -29,6 +29,8 @@ type EngineDescriptor struct {
 	FileSuffixes  []string
 	Dialect       string
 	BlockDecoders []BlockDecoder
+	Validator     SchemaValidator
+	Renderer      DatabaseRenderer
 	Capabilities  Capabilities
 	Inspector     Inspector
 	Differ        Differ

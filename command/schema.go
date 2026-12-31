@@ -1,8 +1,11 @@
 package command
 
-import "github.com/spf13/cobra"
+import (
+	"github.com/geo-gaussian/bering/pkg/engine"
+	"github.com/spf13/cobra"
+)
 
-func newSchemaCommand() *cobra.Command {
+func newSchemaCommand(registry *engine.Registry) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "schema",
 		Short: "Validate, format and inspect database schemas",
@@ -11,6 +14,6 @@ func newSchemaCommand() *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	command.AddCommand(newSchemaFormatCommand(), newSchemaInspectCommand())
+	command.AddCommand(newSchemaFormatCommand(registry), newSchemaInspectCommand(registry))
 	return command
 }

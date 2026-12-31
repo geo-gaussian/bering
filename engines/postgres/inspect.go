@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/geo-gaussian/bering/pkg/engine"
+	beringhcl "github.com/geo-gaussian/bering/pkg/hcl"
 	"github.com/geo-gaussian/bering/pkg/relational"
 	"github.com/geo-gaussian/bering/pkg/schema"
 	"github.com/hashicorp/hcl/v2"
@@ -78,4 +79,42 @@ func SchemasFromDatabase(database schema.Database) ([]relational.Schema, error) 
 		schemas = append(schemas, value)
 	}
 	return schemas, nil
+}
+
+// Renderer renders inspected PostgreSQL databases as canonical Bering HCL.
+type Renderer struct{}
+
+var _ engine.DatabaseRenderer = Renderer{}
+
+// RenderDatabase extracts relational schemas and writes canonical HCL.
+func (Renderer) RenderDatabase(database schema.Database) ([]byte, error) {
+	schemas, err := SchemasFromDatabase(database)
+	if err != nil {
+		return nil, err
+	}
+	return beringhcl.WriteSchemas(schemas), nil
+}
+
+// Descriptor returns the PostgreSQL engine descriptor used for registration.
+func Descriptor() engine.EngineDescriptor {
+	return engine.EngineDescriptor{
+		Name:          "postgres",
+		Schemes:       []string{"postgres", "postgresql"},
+		FileSuffixes:  []string{".hcl", ".pg.hcl"},
+		Dialect:       "postgresql",
+		BlockDecoders: BlockDecoders(),
+		Validator:     Validator{},
+		Renderer:      Renderer{},
+		Capabilities: engine.Capabilities{
+			Transactional:   true,
+			InspectComplete: true,
+		},
+		Inspector: Inspector{},
+	}
+}
+
+// Register adds the PostgreSQL engine to registry through the public engine
+// boundary.
+func Register(registry *engine.Registry) error {
+	return registry.Register(Descriptor())
 }

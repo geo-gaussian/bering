@@ -46,7 +46,7 @@ func replaceHook[T any](t *testing.T, target *T, replacement T) {
 
 func TestSchemaHelpAndUnknownSubcommands(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema"}, &stdout, &stderr); code != 0 {
+	if code := executePostgres(t, []string{"schema"}, &stdout, &stderr); code != 0 {
 		t.Fatalf("Execute(schema) = %d, stderr: %s", code, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "format") {
@@ -54,7 +54,7 @@ func TestSchemaHelpAndUnknownSubcommands(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "fmt"}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "fmt"}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(schema fmt) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), `unknown command "fmt"`) {
@@ -62,7 +62,7 @@ func TestSchemaHelpAndUnknownSubcommands(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "extra"}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "extra"}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(schema extra) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "unknown command") && !strings.Contains(stderr.String(), "accepts 0 arg") {
@@ -79,7 +79,7 @@ func TestDiscoverSchemaFilesDefaultDirectoryAndDuplicates(t *testing.T) {
 		t.Fatalf("write ignored file: %v", err)
 	}
 	t.Chdir(dir)
-	paths, diagnostics := discoverSchemaFiles(nil)
+	paths, diagnostics := discoverSchemaFiles(testPostgresRegistry(t), nil)
 	if len(diagnostics) != 0 {
 		t.Fatalf("discoverSchemaFiles() diagnostics = %#v", diagnostics)
 	}
@@ -87,7 +87,7 @@ func TestDiscoverSchemaFilesDefaultDirectoryAndDuplicates(t *testing.T) {
 	if strings.Join(paths, ",") != strings.Join(want, ",") {
 		t.Fatalf("discoverSchemaFiles() = %v, want %v", paths, want)
 	}
-	paths, diagnostics = discoverSchemaFiles([]string{
+	paths, diagnostics = discoverSchemaFiles(testPostgresRegistry(t), []string{
 		"clean.hcl", "./clean.hcl", canonical, "dirty.pg.hcl", dirty, ".",
 	})
 	if len(diagnostics) != 0 {
@@ -104,7 +104,7 @@ func TestDiscoverSchemaFilesErrorsAndHooks(t *testing.T) {
 	if err := os.WriteFile(nonSchema, []byte("notes"), 0o644); err != nil {
 		t.Fatalf("write non-schema file: %v", err)
 	}
-	_, diagnostics := discoverSchemaFiles([]string{filepath.Join(dir, "missing.hcl"), nonSchema})
+	_, diagnostics := discoverSchemaFiles(testPostgresRegistry(t), []string{filepath.Join(dir, "missing.hcl"), nonSchema})
 	if len(diagnostics) != 2 {
 		t.Fatalf("discoverSchemaFiles(errors) = %#v, want 2 diagnostics", diagnostics)
 	}
@@ -117,7 +117,7 @@ func TestDiscoverSchemaFilesErrorsAndHooks(t *testing.T) {
 	restoreReadDir := overrideHook(&schemaReadDir, func(string) ([]os.DirEntry, error) {
 		return nil, errors.New("read directory failed")
 	})
-	_, diagnostics = discoverSchemaFiles([]string{dir})
+	_, diagnostics = discoverSchemaFiles(testPostgresRegistry(t), []string{dir})
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "cannot read schema directory") {
 		t.Fatalf("read directory diagnostics = %#v", diagnostics)
 	}
@@ -126,16 +126,16 @@ func TestDiscoverSchemaFilesErrorsAndHooks(t *testing.T) {
 	replaceHook(t, &schemaAbsPath, func(string) (string, error) {
 		return "", errors.New("absolute path failed")
 	})
-	_, diagnostics = discoverSchemaFiles([]string{nonSchema})
+	_, diagnostics = discoverSchemaFiles(testPostgresRegistry(t), []string{nonSchema})
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "not a schema file") {
 		t.Fatalf("non-schema diagnostics = %#v", diagnostics)
 	}
-	_, diagnostics = discoverSchemaFiles([]string{nonSchema + ".hcl"})
+	_, diagnostics = discoverSchemaFiles(testPostgresRegistry(t), []string{nonSchema + ".hcl"})
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "cannot access schema path") {
 		t.Fatalf("missing path diagnostics = %#v", diagnostics)
 	}
 	schemaFile := copyFormatFixture(t, dir, "canonical.hcl", "canonical.hcl")
-	_, diagnostics = discoverSchemaFiles([]string{schemaFile})
+	_, diagnostics = discoverSchemaFiles(testPostgresRegistry(t), []string{schemaFile})
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "cannot resolve schema path") {
 		t.Fatalf("absolute path diagnostics = %#v", diagnostics)
 	}
@@ -154,7 +154,7 @@ func TestSchemaFormatWritesAtomicallyAndIsIdempotent(t *testing.T) {
 		}
 	}
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", dir}, &stdout, &stderr); code != 0 {
+	if code := executePostgres(t, []string{"schema", "format", dir}, &stdout, &stderr); code != 0 {
 		t.Fatalf("Execute(format) = %d, stderr: %s", code, stderr.String())
 	}
 	if stdout.Len() != 0 || stderr.Len() != 0 {
@@ -183,7 +183,7 @@ func TestSchemaFormatWritesAtomicallyAndIsIdempotent(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "format", dirty}, &stdout, &stderr); code != 0 {
+	if code := executePostgres(t, []string{"schema", "format", dirty}, &stdout, &stderr); code != 0 {
 		t.Fatalf("Execute(second format) = %d, stderr: %s", code, stderr.String())
 	}
 	again, err := os.ReadFile(dirty)
@@ -201,7 +201,7 @@ func TestSchemaFormatDefaultPathAndVariables(t *testing.T) {
 	expected := readFormatFixture(t, "canonical.hcl")
 	t.Chdir(dir)
 	var stdout, stderr bytes.Buffer
-	code := Execute([]string{
+	code := executePostgres(t, []string{
 		"schema", "format", "--var", "label=app", "--var", "enabled=false",
 	}, &stdout, &stderr)
 	if code != 0 {
@@ -238,7 +238,7 @@ func TestSchemaFormatVariableErrors(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			arguments := append([]string{"schema", "format"}, testCase.args...)
 			arguments = append(arguments, path)
-			if code := Execute(arguments, &stdout, &stderr); code != 1 {
+			if code := executePostgres(t, arguments, &stdout, &stderr); code != 1 {
 				t.Fatalf("Execute() = %d, want 1", code)
 			}
 			if !strings.Contains(stderr.String(), testCase.want) {
@@ -274,7 +274,7 @@ func TestSchemaFormatInvalidInputsWriteNothing(t *testing.T) {
 			dirty := copyFormatFixture(t, dir, "unformatted.hcl", "dirty.hcl")
 			originalDirty := readFormatFixture(t, "unformatted.hcl")
 			var stdout, stderr bytes.Buffer
-			if code := Execute([]string{"schema", "format", dir}, &stdout, &stderr); code != 1 {
+			if code := executePostgres(t, []string{"schema", "format", dir}, &stdout, &stderr); code != 1 {
 				t.Fatalf("Execute() = %d, want 1", code)
 			}
 			if !strings.Contains(stderr.String(), testCase.want) {
@@ -306,7 +306,7 @@ func TestSchemaFormatCheckMode(t *testing.T) {
 	dirty := copyFormatFixture(t, dir, "unformatted.hcl", "dirty.hcl")
 	clean := copyFormatFixture(t, dir, "second.hcl", "clean.hcl")
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", "--check", dir}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "format", "--check", dir}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(--check dirty) = %d, want 1", code)
 	}
 	if stdout.String() != dirty+"\n" {
@@ -324,7 +324,7 @@ func TestSchemaFormatCheckMode(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "format", "--check", clean}, &stdout, &stderr); code != 0 {
+	if code := executePostgres(t, []string{"schema", "format", "--check", clean}, &stdout, &stderr); code != 0 {
 		t.Fatalf("Execute(--check clean) = %d, stderr: %s", code, stderr.String())
 	}
 	if stdout.Len() != 0 || stderr.Len() != 0 {
@@ -335,7 +335,7 @@ func TestSchemaFormatCheckMode(t *testing.T) {
 func TestSchemaFormatEmptyDirectory(t *testing.T) {
 	dir := t.TempDir()
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", dir}, &stdout, &stderr); code != 0 {
+	if code := executePostgres(t, []string{"schema", "format", dir}, &stdout, &stderr); code != 0 {
 		t.Fatalf("Execute(empty dir) = %d, stderr: %s", code, stderr.String())
 	}
 	if stdout.Len() != 0 || stderr.Len() != 0 {
@@ -350,7 +350,7 @@ func TestSchemaFormatPathErrors(t *testing.T) {
 		t.Fatalf("write text file: %v", err)
 	}
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", textPath}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "format", textPath}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(text file) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "not a schema file") {
@@ -358,7 +358,8 @@ func TestSchemaFormatPathErrors(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "format", filepath.Join(dir, "missing.hcl")}, &stdout, &stderr); code != 1 {
+	missing := filepath.Join(dir, "missing.hcl")
+	if code := executePostgres(t, []string{"schema", "format", missing}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(missing file) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "cannot access schema path") {
