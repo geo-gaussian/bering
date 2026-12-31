@@ -183,9 +183,12 @@ jobs:
         with:
           release: "14.5"
           sync: rsync
+          envs: STAGE1_DATABASE_URL
       - name: Run Stage 1 smoke checks on FreeBSD
         shell: freebsd {0}
-        run: sh scripts/stage1-smoke.sh ./bin/bering "postgres://postgres:bering@10.0.2.2:5432/bering?sslmode=disable"
+        env:
+          STAGE1_DATABASE_URL: postgres://postgres:bering@192.168.122.2:5432/bering?sslmode=disable
+        run: sh scripts/stage1-smoke.sh ./bin/bering "$STAGE1_DATABASE_URL"
 
   windows:
     name: Windows build and test

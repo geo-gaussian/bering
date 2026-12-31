@@ -15,18 +15,23 @@ binary=$1
 database_url=${2:-}
 
 "$binary" version
-"$binary" schema format --check command/testdata/format/canonical.hcl
-"$binary" schema format --check pkg/hcl/testdata/line-endings/valid.expected.hcl
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/bering-stage1-smoke.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT INT TERM
+
+tr -d '\r' <command/testdata/format/canonical.hcl >"$tmp/canonical.hcl"
+tr -d '\r' <pkg/hcl/testdata/line-endings/valid.expected.hcl >"$tmp/expected.hcl"
+"$binary" schema format --check "$tmp/canonical.hcl"
+"$binary" schema format --check "$tmp/expected.hcl"
+
 cp command/testdata/format/unformatted.hcl "$tmp/schema.hcl"
 "$binary" schema format "$tmp/schema.hcl"
-cmp "$tmp/schema.hcl" command/testdata/format/canonical.hcl
+cmp "$tmp/schema.hcl" "$tmp/canonical.hcl"
 
 if [ -n "$database_url" ]; then
 	"$binary" schema inspect --url "$database_url" --output "$tmp/inspected.hcl"
-	cmp "$tmp/inspected.hcl" engines/postgres/testdata/integration/core.golden.hcl
+	tr -d '\r' <engines/postgres/testdata/integration/core.golden.hcl >"$tmp/golden.hcl"
+	cmp "$tmp/inspected.hcl" "$tmp/golden.hcl"
 else
 	"$binary" schema inspect --help >/dev/null
 	if "$binary" schema inspect --url "mysql://user:secret@localhost/db" >/dev/null 2>&1; then
