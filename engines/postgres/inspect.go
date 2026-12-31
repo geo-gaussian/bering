@@ -34,6 +34,9 @@ func inspectCatalog(ctx context.Context, session catalogSession, database *schem
 	if err := inspectConstraints(ctx, session, schemas); err != nil {
 		return err
 	}
+	if err := inspectIndexes(ctx, session, schemas); err != nil {
+		return err
+	}
 	if err := inspectEnums(ctx, session, schemas); err != nil {
 		return err
 	}

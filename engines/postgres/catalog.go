@@ -49,6 +49,17 @@ type catalogTableKey struct {
 	name   string
 }
 
+func catalogTablesByName(schemas []relational.Schema) map[catalogTableKey]*relational.Table {
+	tables := make(map[catalogTableKey]*relational.Table)
+	for schemaIndex := range schemas {
+		for tableIndex := range schemas[schemaIndex].Tables {
+			table := &schemas[schemaIndex].Tables[tableIndex]
+			tables[catalogTableKey{schema: table.Schema, name: table.Name}] = table
+		}
+	}
+	return tables
+}
+
 func inspectCoreCatalog(ctx context.Context, session catalogSession) ([]relational.Schema, error) {
 	schemas, err := queryCatalogRows(ctx, session, "schemas", catalogSchemasQuery, scanCatalogSchema)
 	if err != nil {

@@ -1,0 +1,85 @@
+[
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "users_email_idx",
+    "unique": true,
+    "method": "btree",
+    "entry_columns": [
+      "email",
+      ""
+    ],
+    "entry_expressions": [
+      "",
+      "lower(email)"
+    ],
+    "entry_opclasses": [
+      "text_ops",
+      "text_ops"
+    ],
+    "entry_orders": [
+      "desc",
+      "asc"
+    ],
+    "entry_nulls": [
+      "last",
+      "last"
+    ],
+    "include": [
+      "id",
+      "email"
+    ],
+    "predicate": "email is not null",
+    "comment": "Email \"lookup\""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "users_label_gin",
+    "unique": false,
+    "method": "gin",
+    "entry_columns": [
+      ""
+    ],
+    "entry_expressions": [
+      "lower(label)"
+    ],
+    "entry_opclasses": [
+      "text_ops"
+    ],
+    "entry_orders": [
+      "asc"
+    ],
+    "entry_nulls": [
+      "last"
+    ],
+    "include": [],
+    "predicate": "",
+    "comment": ""
+  },
+  {
+    "schema": "public",
+    "table": "users",
+    "name": "users_legacy_idx",
+    "unique": false,
+    "method": "btree",
+    "entry_columns": [
+      "legacy_id"
+    ],
+    "entry_expressions": [
+      ""
+    ],
+    "entry_opclasses": [
+      "int4_ops"
+    ],
+    "entry_orders": [
+      "asc"
+    ],
+    "entry_nulls": [
+      "last"
+    ],
+    "include": [],
+    "predicate": "",
+    "comment": ""
+  }
+]

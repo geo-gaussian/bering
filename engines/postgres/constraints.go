@@ -50,13 +50,7 @@ func scanCatalogConstraint(rows pgx.Rows) (catalogConstraintRow, error) {
 }
 
 func applyCatalogConstraints(schemas []relational.Schema, rows []catalogConstraintRow) error {
-	tables := make(map[catalogTableKey]*relational.Table)
-	for schemaIndex := range schemas {
-		for tableIndex := range schemas[schemaIndex].Tables {
-			table := &schemas[schemaIndex].Tables[tableIndex]
-			tables[catalogTableKey{schema: table.Schema, name: table.Name}] = table
-		}
-	}
+	tables := catalogTablesByName(schemas)
 	for _, row := range rows {
 		table, ok := tables[catalogTableKey{schema: row.Schema, name: row.Table}]
 		if !ok {
