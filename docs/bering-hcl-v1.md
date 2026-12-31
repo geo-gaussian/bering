@@ -437,10 +437,17 @@ operations from proceeding.
 Inspection rendering from the semantic model is deterministic and separate
 from formatting:
 
-- Blocks are emitted in a fixed dialect order with schemas sorted by name;
-  objects within a schema are grouped by kind and sorted by name.
+- Blocks are emitted in a fixed dialect order: `schema`, `enum`, `extension`,
+  `sequence`, then `table`. Schemas are sorted by name; objects of each kind
+  are sorted by schema and then object name.
+- Within a table, `column` blocks preserve order, followed by optional
+  `primary_key`, then `unique`, `foreign_key`, `check` and `index` blocks
+  sorted by name. A sequence's `owned_by` block follows its attributes.
 - Column order, enum value order and index entry order are preserved because
   they are semantic.
+- Optional attributes are omitted when empty or equal to their semantic
+  default (`null = true`, `cycle = false`, `unique = false`); non-default values
+  are emitted explicitly.
 - Attributes are emitted in the order documented by this specification.
 - Object `comment` attributes are emitted; no generated `#` comments, header
   comments, timestamps or build metadata are included.

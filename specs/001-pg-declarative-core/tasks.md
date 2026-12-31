@@ -150,7 +150,7 @@ canonical output, idempotence and diagnostics with file/line/column.
       behaviour in `command/schema_format.go`, `command/schema.go` with tests
       (FR-101, FR-102, FR-106, FR-111; epic #4; depends on T006, T007, T008,
       T010, T011, T013, T014)
-- [ ] T016 [US1] Implement the canonical HCL writer from the semantic model in
+- [x] T016 [US1] Implement the canonical HCL writer from the semantic model in
       `pkg/hcl/writer.go` with golden fixtures under `pkg/hcl/testdata/writer/`
       (FR-105, FR-110, SC-101, SC-102; epic #3; depends on T003, T004, T012)
 
