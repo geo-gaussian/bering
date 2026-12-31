@@ -102,3 +102,4 @@ tgname
 tgrelid
 tgisinternal
 typrelid
+GISURL
