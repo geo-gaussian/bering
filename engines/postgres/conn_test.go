@@ -74,8 +74,9 @@ func TestConnectionConfig(t *testing.T) {
 	if config.Host != "localhost" || config.User != "user" || config.Database != "app" {
 		t.Fatalf("connectionConfig() = host %q user %q database %q", config.Host, config.User, config.Database)
 	}
-	if config.RuntimeParams["default_transaction_read_only"] != "on" {
-		t.Fatalf("RuntimeParams = %#v, want read-only on", config.RuntimeParams)
+	if config.RuntimeParams["default_transaction_read_only"] != "on" ||
+		config.RuntimeParams["search_path"] != "pg_catalog, public" {
+		t.Fatalf("RuntimeParams = %#v, want read-only catalog session", config.RuntimeParams)
 	}
 	if _, err := connectionConfig("postgresql://user@localhost/app"); err != nil {
 		t.Fatalf("connectionConfig(postgresql) error = %v", err)
@@ -111,7 +112,8 @@ func TestConnectionConfig(t *testing.T) {
 func TestConfigureReadOnlyHandlesNilRuntimeParams(t *testing.T) {
 	config := &pgx.ConnConfig{}
 	configureReadOnly(config)
-	if config.RuntimeParams["default_transaction_read_only"] != "on" {
+	if config.RuntimeParams["default_transaction_read_only"] != "on" ||
+		config.RuntimeParams["search_path"] != "pg_catalog, public" {
 		t.Fatalf("RuntimeParams = %#v", config.RuntimeParams)
 	}
 }
@@ -148,7 +150,9 @@ func TestWithCatalogSessionLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("withCatalogSession() error = %v", err)
 	}
-	if capturedConfig == nil || capturedConfig.RuntimeParams["default_transaction_read_only"] != "on" {
+	if capturedConfig == nil ||
+		capturedConfig.RuntimeParams["default_transaction_read_only"] != "on" ||
+		capturedConfig.RuntimeParams["search_path"] != "pg_catalog, public" {
 		t.Fatalf("captured config = %#v", capturedConfig)
 	}
 	if capturedSession != transaction {

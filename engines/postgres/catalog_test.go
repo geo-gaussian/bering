@@ -371,7 +371,7 @@ func TestBuildCatalogModelErrors(t *testing.T) {
 			name:    "invalid type",
 			schemas: baseSchemas, tables: baseTables,
 			columns:  column(func(row *catalogColumnRow) { row.Type = "integer[3]" }),
-			wantText: "invalid type",
+			wantText: "invalid PostgreSQL type",
 		},
 		{
 			name:    "identity kind",

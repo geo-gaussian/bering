@@ -173,9 +173,9 @@ func buildCatalogModel(
 }
 
 func (row catalogColumnRow) toRelational() (relational.Column, error) {
-	typeRef, err := relational.ParseType(row.Type)
+	typeRef, err := parsePostgresType(row.Type)
 	if err != nil {
-		return relational.Column{}, fmt.Errorf("column %q has invalid type %q: %w", row.Name, row.Type, err)
+		return relational.Column{}, fmt.Errorf("column %q has invalid type: %w", row.Name, err)
 	}
 	column := relational.Column{
 		Name: row.Name, Type: typeRef, Nullable: row.Nullable, Default: row.Default, Comment: row.Comment,

@@ -93,3 +93,4 @@ indexrelid
 relam
 conindid
 seqtypid
+bytea

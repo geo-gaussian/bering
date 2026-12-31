@@ -1,0 +1,32 @@
+# format_type	canonical
+integer	integer
+bigint	bigint
+smallint	smallint
+boolean	boolean
+text	text
+bytea	bytea
+uuid	uuid
+jsonb	jsonb
+character varying(255)	character varying(255)
+character varying	character varying
+character(10)	character(10)
+numeric(10,2)	numeric(10, 2)
+double precision	double precision
+timestamp without time zone	timestamp without time zone
+timestamp(3) with time zone	timestamp(3) with time zone
+timestamp(3) without time zone	timestamp(3) without time zone
+time(6) without time zone	time(6) without time zone
+bit varying(10)	bit varying(10)
+interval day to second(3)	interval day to second(3)
+integer[]	integer[]
+integer[][]	integer[][]
+character varying(10)[]	character varying(10)[]
+numeric(10,2)[]	numeric(10, 2)[]
+geometry(PointZ,4326)	geometry(PointZ, 4326)
+geography(Point,4326)	geography(Point, 4326)
+geography[]	geography[]
+geometry(PointZ,4326)[]	geometry(PointZ, 4326)[]
+public.geometry(PointZ,4326)	public.geometry(PointZ, 4326)
+public.geography(Point,4326)[]	public.geography(Point, 4326)[]
+"GisSchema"."MyType"(One, Two)[][]	"GisSchema"."MyType"(One, Two)[][]
+"GisSchema"."MyType"("a,b", 2)	"GisSchema"."MyType"("a,b", 2)
