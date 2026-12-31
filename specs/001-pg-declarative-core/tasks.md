@@ -208,7 +208,7 @@ objects fail with no HCL output.
       round-trip fixtures under `engines/postgres/testdata/integration/`
       covering inspect → HCL → inspect equivalence (FR-104, SC-101, SC-102;
       epic #6; depends on T018, T019, T020, T022, T023, T024, T025)
-- [ ] T027 [US2] Add PostgreSQL integration tests and fixtures for sequences,
+- [x] T027 [US2] Add PostgreSQL integration tests and fixtures for sequences,
       extensions, serial/identity ownership and fail-closed unsupported objects
       under `engines/postgres/testdata/integration-extensions/` (FR-108,
       SC-101, SC-102; epic #6; depends on T021, T023, T025)

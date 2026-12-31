@@ -1,0 +1,20 @@
+composite type bering_unsupported.address
+domain bering_unsupported.email_domain
+event trigger bering_ddl_audit
+function bering_unsupported.do_work()
+function bering_unsupported.period(timestamp without time zone, timestamp without time zone)
+function bering_unsupported.period(timestamp without time zone, timestamp without time zone, text)
+function bering_unsupported.period_multirange()
+function bering_unsupported.period_multirange(VARIADIC bering_unsupported.period[])
+function bering_unsupported.period_multirange(bering_unsupported.period)
+function public.audit_ddl()
+function public.audit_trigger()
+materialised view bering_unsupported.sales_mv
+multirange type bering_unsupported.period_multirange
+partition bering_unsupported.parent_low
+partitioned table bering_unsupported.parent
+policy public.locked_table.tenant_policy
+range type bering_unsupported.period
+row-level security table public.locked_table
+trigger public.base_table.base_audit
+view bering_unsupported.active_view
