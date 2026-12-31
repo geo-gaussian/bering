@@ -20,6 +20,8 @@
   validation/rendering hooks with fake-engine and import-boundary tests.
 - Environment-gated PostgreSQL/PostGIS integration harness, golden fixtures,
   FreeBSD VM and Windows smoke tests, and Stage 1 quality checks.
+- Stage 1 exit validation evidence covering local PostgreSQL/PostGIS
+  round-trips and FreeBSD/Windows CI runs.
 
 ## 🏁 Stage 0 — Bootstrap
 
