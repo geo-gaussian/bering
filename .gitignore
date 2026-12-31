@@ -20,8 +20,6 @@ profile.cov
 # Dependency directories
 # vendor/
 
-node_modules/
-pnpm-debug.log*
 /bin/
 /dist/
 

@@ -21,7 +21,7 @@ trap 'rm -rf "$tmp"' EXIT INT TERM
 
 git ls-files --cached --others --exclude-standard |
 	grep -v -E '^(\.specify/|node_modules/|bin/|coverage\.out$)' |
-	grep -v -E '\.(md|json)$|(^|/)go\.sum$|(^|/)pnpm-lock\.yaml$' |
+	grep -v -E '\.(md|json)$|(^|/)go\.sum$' |
 	sort >"$tmp/files"
 
 awk -v limit=120 -f scripts/quality-checks/awk/line-lengths.awk <"$tmp/files"
