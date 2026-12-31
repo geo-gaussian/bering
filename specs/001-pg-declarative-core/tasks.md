@@ -193,7 +193,7 @@ objects fail with no HCL output.
       rendering for multi-word built-ins, typmods, arrays and PostGIS types in
       `engines/postgres/types.go` with golden fixtures (FR-109, SC-103; epic #5;
       depends on T005, T017)
-- [ ] T023 [US2] Implement fail-closed unsupported object detection and
+- [x] T023 [US2] Implement fail-closed unsupported object detection and
       actionable errors in `engines/postgres/unsupported.go` with tests
       (FR-104, FR-105; epic #5; depends on T017)
 - [ ] T024 [US2] Implement the `bering schema` command group and

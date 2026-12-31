@@ -27,6 +27,9 @@ func (Inspector) Inspect(ctx context.Context, request engine.InspectRequest) (sc
 }
 
 func inspectCatalog(ctx context.Context, session catalogSession, database *schema.Database) error {
+	if err := inspectUnsupported(ctx, session); err != nil {
+		return err
+	}
 	schemas, err := inspectCoreCatalog(ctx, session)
 	if err != nil {
 		return err

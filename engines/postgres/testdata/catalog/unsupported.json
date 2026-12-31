@@ -1,0 +1,100 @@
+{
+  "relations": [
+    {
+      "schema": "public",
+      "name": "active_users",
+      "kind": "view"
+    },
+    {
+      "schema": "public",
+      "name": "events",
+      "kind": "partitioned table"
+    },
+    {
+      "schema": "public",
+      "name": "events_2024",
+      "kind": "partition"
+    },
+    {
+      "schema": "public",
+      "name": "locked_table",
+      "kind": "row-level security table"
+    },
+    {
+      "schema": "public",
+      "name": "remote_accounts",
+      "kind": "foreign table"
+    },
+    {
+      "schema": "public",
+      "name": "sales_summary",
+      "kind": "materialised view"
+    },
+    {
+      "schema": "public",
+      "name": "weird_relation",
+      "kind": "relation"
+    }
+  ],
+  "triggers": [
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_audit"
+    }
+  ],
+  "event_triggers": [
+    {
+      "name": "ddl_audit"
+    }
+  ],
+  "policies": [
+    {
+      "schema": "public",
+      "table": "locked_table",
+      "name": "tenant_policy"
+    }
+  ],
+  "routines": [
+    {
+      "schema": "public",
+      "name": "do_something",
+      "kind": "function",
+      "arguments": "integer, text"
+    },
+    {
+      "schema": "public",
+      "name": "refresh_totals",
+      "kind": "procedure",
+      "arguments": ""
+    },
+    {
+      "schema": "public",
+      "name": "agg",
+      "kind": "aggregate",
+      "arguments": "integer"
+    }
+  ],
+  "types": [
+    {
+      "schema": "public",
+      "name": "email_domain",
+      "kind": "domain"
+    },
+    {
+      "schema": "public",
+      "name": "address",
+      "kind": "composite type"
+    },
+    {
+      "schema": "public",
+      "name": "period_range",
+      "kind": "range type"
+    },
+    {
+      "schema": "public",
+      "name": "period_multirange",
+      "kind": "multirange type"
+    }
+  ]
+}
