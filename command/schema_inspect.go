@@ -3,29 +3,26 @@ package command
 import (
 	"fmt"
 	"net/url"
+	"sort"
 	"strings"
 
-	"github.com/geo-gaussian/bering/engines/postgres"
 	"github.com/geo-gaussian/bering/pkg/engine"
-	beringhcl "github.com/geo-gaussian/bering/pkg/hcl"
 	"github.com/spf13/cobra"
 )
-
-var schemaInspector engine.Inspector = postgres.Inspector{}
 
 type schemaInspectOptions struct {
 	url    string
 	output string
 }
 
-func newSchemaInspectCommand() *cobra.Command {
+func newSchemaInspectCommand(registry *engine.Registry) *cobra.Command {
 	var options schemaInspectOptions
 	command := &cobra.Command{
 		Use:   "inspect",
 		Short: "Inspect a database and render canonical Bering HCL",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runSchemaInspect(cmd, options)
+			return runSchemaInspect(cmd, options, registry)
 		},
 	}
 	command.Flags().StringVar(&options.url, "url", "", "PostgreSQL connection URL")
@@ -33,33 +30,26 @@ func newSchemaInspectCommand() *cobra.Command {
 	return command
 }
 
-func runSchemaInspect(cmd *cobra.Command, options schemaInspectOptions) error {
+func runSchemaInspect(
+	cmd *cobra.Command, options schemaInspectOptions, registry *engine.Registry,
+) error {
+	registry = normalizeRegistry(registry)
 	scheme, err := schemaURLScheme(options.url)
 	if err != nil {
 		return err
 	}
-	registry, err := newSchemaEngineRegistry()
-	if err != nil {
-		return fmt.Errorf("cannot initialise schema engines: %w", err)
-	}
 	descriptor, ok := registry.LookupScheme(scheme)
 	if !ok {
-		return fmt.Errorf(
-			"unsupported URL scheme %q; expected postgres or postgresql", scheme,
-		)
+		return unsupportedSchemeError(registry, scheme)
 	}
-	if descriptor.Inspector == nil {
-		return fmt.Errorf("engine %q does not support inspection", descriptor.Name)
-	}
-	database, err := descriptor.Inspector.Inspect(cmd.Context(), engine.InspectRequest{URL: options.url})
+	database, err := descriptor.Inspect(cmd.Context(), engine.InspectRequest{URL: options.url})
 	if err != nil {
 		return err
 	}
-	schemas, err := postgres.SchemasFromDatabase(database)
+	content, err := descriptor.RenderDatabase(database)
 	if err != nil {
 		return err
 	}
-	content := beringhcl.WriteSchemas(schemas)
 	if options.output == "" {
 		if _, err := cmd.OutOrStdout().Write(content); err != nil {
 			return fmt.Errorf("write schema output: %w", err)
@@ -81,27 +71,22 @@ func schemaURLScheme(rawURL string) (string, error) {
 		return "", fmt.Errorf("invalid --url: %s", RedactText(err.Error()))
 	}
 	if parsed.Scheme == "" {
-		return "", fmt.Errorf("invalid --url: missing URL scheme; expected postgres or postgresql")
+		return "", fmt.Errorf("invalid --url: missing URL scheme; expected scheme://host")
 	}
 	return strings.ToLower(parsed.Scheme), nil
 }
 
-func newSchemaEngineRegistry() (*engine.Registry, error) {
-	registry := engine.NewRegistry()
-	descriptor := engine.EngineDescriptor{
-		Name:          "postgres",
-		Schemes:       []string{"postgres", "postgresql"},
-		FileSuffixes:  []string{".hcl", ".pg.hcl"},
-		Dialect:       "postgresql",
-		BlockDecoders: schemaBlockDecoders(),
-		Capabilities: engine.Capabilities{
-			Transactional:   true,
-			InspectComplete: true,
-		},
-		Inspector: schemaInspector,
+func unsupportedSchemeError(registry *engine.Registry, scheme string) error {
+	var schemes []string
+	for _, descriptor := range registry.List() {
+		schemes = append(schemes, descriptor.Schemes...)
 	}
-	if err := registry.Register(descriptor); err != nil {
-		return nil, err
+	if len(schemes) == 0 {
+		return fmt.Errorf("unsupported URL scheme %q; no engines are registered", scheme)
 	}
-	return registry, nil
+	sort.Strings(schemes)
+	return fmt.Errorf(
+		"unsupported URL scheme %q; expected one of %s",
+		scheme, strings.Join(schemes, ", "),
+	)
 }

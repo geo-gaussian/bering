@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"reflect"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/geo-gaussian/bering/pkg/engine"
+	beringhcl "github.com/geo-gaussian/bering/pkg/hcl"
 	"github.com/geo-gaussian/bering/pkg/relational"
 	"github.com/geo-gaussian/bering/pkg/schema"
 	"github.com/hashicorp/hcl/v2"
@@ -78,5 +80,48 @@ func TestSchemasFromDatabase(t *testing.T) {
 		Object{Addr: address, Value: "not a schema"},
 	}}); err == nil || !strings.Contains(err.Error(), "unsupported schema value") {
 		t.Fatalf("SchemasFromDatabase(bad value) error = %v", err)
+	}
+	rendered, err := (Renderer{}).RenderDatabase(schema.Database{
+		Schemas: []schema.Object{Object{Addr: address, Value: value}},
+	})
+	if err != nil || !bytes.Equal(rendered, beringhcl.WriteSchemas([]relational.Schema{value})) {
+		t.Fatalf("RenderDatabase() = %q, %v", rendered, err)
+	}
+	if _, err := (Renderer{}).RenderDatabase(schema.Database{
+		Schemas: []schema.Object{nil},
+	}); err == nil || !strings.Contains(err.Error(), "unsupported schema object") {
+		t.Fatalf("RenderDatabase(bad object) error = %v", err)
+	}
+}
+
+func TestDescriptorAndRegister(t *testing.T) {
+	descriptor := Descriptor()
+	if descriptor.Name != "postgres" || descriptor.Dialect != "postgresql" ||
+		!reflect.DeepEqual(descriptor.Schemes, []string{"postgres", "postgresql"}) ||
+		!reflect.DeepEqual(descriptor.FileSuffixes, []string{".hcl", ".pg.hcl"}) {
+		t.Fatalf("Descriptor() = %#v", descriptor)
+	}
+	if descriptor.Capabilities != (engine.Capabilities{Transactional: true, InspectComplete: true}) {
+		t.Fatalf("Descriptor() capabilities = %#v", descriptor.Capabilities)
+	}
+	if len(descriptor.BlockDecoders) != 5 || descriptor.Inspector == nil ||
+		descriptor.Validator == nil || descriptor.Renderer == nil {
+		t.Fatalf("Descriptor() missing hooks: %#v", descriptor)
+	}
+	registry := engine.NewRegistry()
+	if err := Register(registry); err != nil {
+		t.Fatalf("Register() error = %v", err)
+	}
+	if _, ok := registry.Lookup("postgres"); !ok {
+		t.Fatal("registered postgres engine not found by name")
+	}
+	if _, ok := registry.LookupScheme("postgresql"); !ok {
+		t.Fatal("registered postgres engine not found by scheme")
+	}
+	if _, ok := registry.LookupSuffix(".pg.hcl"); !ok {
+		t.Fatal("registered postgres engine not found by suffix")
+	}
+	if err := Register(registry); !errors.Is(err, engine.ErrDuplicateEngine) {
+		t.Fatalf("second Register() error = %v, want ErrDuplicateEngine", err)
 	}
 }

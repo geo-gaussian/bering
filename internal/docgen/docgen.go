@@ -83,7 +83,7 @@ func generate(opts options, stdout, stderr io.Writer) int {
 }
 
 func newRoot(binary string) *cobra.Command {
-	root := command.NewRootCommand()
+	root := command.NewRootCommand(nil)
 	root.Use = binary
 	root.DisableAutoGenTag = true
 	return root

@@ -46,7 +46,7 @@ func TestExitError(t *testing.T) {
 
 func TestExecuteUsesExitCodeAndRedaction(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	code := Execute([]string{"postgres://user:secret@host/db"}, &stdout, &stderr)
+	code := Execute(nil, []string{"postgres://user:secret@host/db"}, &stdout, &stderr)
 	if code != 1 {
 		t.Fatalf("Execute() = %d, want 1", code)
 	}

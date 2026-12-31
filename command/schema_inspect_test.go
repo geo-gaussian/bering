@@ -74,10 +74,10 @@ func readInspectFixture(t *testing.T) []byte {
 
 func TestSchemaInspectWritesCanonicalOutputToStdout(t *testing.T) {
 	inspector := &fakeSchemaInspector{database: inspectedDatabase(t)}
-	replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+	registry := testPostgresInspectorRegistry(t, inspector)
 	connectionURL := "postgres://user:secret@localhost:5432/app"
 	var stdout, stderr bytes.Buffer
-	code := Execute([]string{"schema", "inspect", "--url", connectionURL}, &stdout, &stderr)
+	code := Execute(registry, []string{"schema", "inspect", "--url", connectionURL}, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("Execute(inspect) = %d, stderr: %s", code, stderr.String())
 	}
@@ -94,11 +94,11 @@ func TestSchemaInspectWritesCanonicalOutputToStdout(t *testing.T) {
 
 func TestSchemaInspectWritesOutputFileAtomically(t *testing.T) {
 	inspector := &fakeSchemaInspector{database: inspectedDatabase(t)}
-	replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+	registry := testPostgresInspectorRegistry(t, inspector)
 	dir := t.TempDir()
 	output := filepath.Join(dir, "schema.pg.hcl")
 	var stdout, stderr bytes.Buffer
-	code := Execute([]string{
+	code := Execute(registry, []string{
 		"schema", "inspect", "--url", "postgres://localhost/app", "--output", output,
 	}, &stdout, &stderr)
 	if code != 0 {
@@ -125,12 +125,12 @@ func TestSchemaInspectWritesOutputFileAtomically(t *testing.T) {
 
 func TestSchemaInspectOutputErrors(t *testing.T) {
 	inspector := &fakeSchemaInspector{database: inspectedDatabase(t)}
-	replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+	registry := testPostgresInspectorRegistry(t, inspector)
 	t.Run("missing parent directory", func(t *testing.T) {
 		dir := t.TempDir()
 		output := filepath.Join(dir, "missing", "schema.hcl")
 		var stdout, stderr bytes.Buffer
-		code := Execute([]string{
+		code := Execute(registry, []string{
 			"schema", "inspect", "--url", "postgres://localhost/app", "--output", output,
 		}, &stdout, &stderr)
 		if code != 1 || !strings.Contains(stderr.String(), "write schema output") {
@@ -145,7 +145,7 @@ func TestSchemaInspectOutputErrors(t *testing.T) {
 	})
 	t.Run("stdout writer failure", func(t *testing.T) {
 		var stderr bytes.Buffer
-		code := Execute([]string{
+		code := Execute(registry, []string{
 			"schema", "inspect", "--url", "postgres://localhost/app",
 		}, failingWriter{}, &stderr)
 		if code != 1 || !strings.Contains(stderr.String(), "write schema output") {
@@ -156,7 +156,7 @@ func TestSchemaInspectOutputErrors(t *testing.T) {
 
 func TestSchemaInspectURLValidation(t *testing.T) {
 	inspector := &fakeSchemaInspector{database: inspectedDatabase(t)}
-	replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+	registry := testPostgresInspectorRegistry(t, inspector)
 	cases := []struct {
 		name string
 		args []string
@@ -188,7 +188,7 @@ func TestSchemaInspectURLValidation(t *testing.T) {
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			if code := Execute(testCase.args, &stdout, &stderr); code != 1 {
+			if code := Execute(registry, testCase.args, &stdout, &stderr); code != 1 {
 				t.Fatalf("Execute(%v) = %d, want 1", testCase.args, code)
 			}
 			if !strings.Contains(stderr.String(), testCase.want) {
@@ -209,9 +209,9 @@ func TestSchemaInspectInspectorAndRegistryFailures(t *testing.T) {
 		inspector := &fakeSchemaInspector{
 			err: errors.New("connect failed postgres://user:supersecret@host/app?password=hidden"),
 		}
-		replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+		registry := testPostgresInspectorRegistry(t, inspector)
 		var stdout, stderr bytes.Buffer
-		code := Execute([]string{
+		code := Execute(registry, []string{
 			"schema", "inspect", "--url", "postgres://user:supersecret@host/app",
 		}, &stdout, &stderr)
 		if code != 1 || !strings.Contains(stderr.String(), "<redacted>") {
@@ -227,31 +227,19 @@ func TestSchemaInspectInspectorAndRegistryFailures(t *testing.T) {
 	})
 	t.Run("invalid inspected database", func(t *testing.T) {
 		inspector := &fakeSchemaInspector{database: schema.Database{Schemas: []schema.Object{nil}}}
-		replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+		registry := testPostgresInspectorRegistry(t, inspector)
 		var stdout, stderr bytes.Buffer
-		code := Execute([]string{
+		code := Execute(registry, []string{
 			"schema", "inspect", "--url", "postgres://localhost/app",
 		}, &stdout, &stderr)
 		if code != 1 || !strings.Contains(stderr.String(), "unsupported schema object") {
 			t.Fatalf("Execute(inspect) = %d, stderr: %q", code, stderr.String())
 		}
 	})
-	t.Run("registry error", func(t *testing.T) {
-		replaceHook(t, &schemaBlockDecoders, func() []engine.BlockDecoder {
-			return []engine.BlockDecoder{nil}
-		})
-		var stdout, stderr bytes.Buffer
-		code := Execute([]string{
-			"schema", "inspect", "--url", "postgres://localhost/app",
-		}, &stdout, &stderr)
-		if code != 1 || !strings.Contains(stderr.String(), "cannot initialise schema engines") {
-			t.Fatalf("Execute(inspect) = %d, stderr: %q", code, stderr.String())
-		}
-	})
 	t.Run("engine without inspector", func(t *testing.T) {
-		replaceHook(t, &schemaInspector, engine.Inspector(nil))
+		registry := testPostgresInspectorRegistry(t, nil)
 		var stdout, stderr bytes.Buffer
-		code := Execute([]string{
+		code := Execute(registry, []string{
 			"schema", "inspect", "--url", "postgres://localhost/app",
 		}, &stdout, &stderr)
 		if code != 1 || !strings.Contains(stderr.String(), "does not support inspection") {
@@ -262,11 +250,11 @@ func TestSchemaInspectInspectorAndRegistryFailures(t *testing.T) {
 
 func TestSchemaInspectOutputNotWrittenOnInspectorError(t *testing.T) {
 	inspector := &fakeSchemaInspector{err: errors.New("inspection failed")}
-	replaceHook(t, &schemaInspector, engine.Inspector(inspector))
+	registry := testPostgresInspectorRegistry(t, inspector)
 	dir := t.TempDir()
 	output := filepath.Join(dir, "schema.hcl")
 	var stdout, stderr bytes.Buffer
-	code := Execute([]string{
+	code := Execute(registry, []string{
 		"schema", "inspect", "--url", "postgres://localhost/app", "--output", output,
 	}, &stdout, &stderr)
 	if code != 1 || stdout.Len() != 0 {
@@ -278,7 +266,7 @@ func TestSchemaInspectOutputNotWrittenOnInspectorError(t *testing.T) {
 }
 
 func TestSchemaHelpIncludesInspect(t *testing.T) {
-	command := newSchemaCommand()
+	command := newSchemaCommand(testPostgresRegistry(t))
 	var out bytes.Buffer
 	command.SetOut(&out)
 	command.SetArgs(nil)

@@ -26,8 +26,9 @@ func TestSchemaFormatReadAndRegistryFailures(t *testing.T) {
 	restoreReadFile := overrideHook(&schemaReadFile, func(string) ([]byte, error) {
 		return nil, errors.New("read failed")
 	})
+	registry := testPostgresRegistry(t)
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", path}, &stdout, &stderr); code != 1 {
+	if code := Execute(registry, []string{"schema", "format", path}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(read failure) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "cannot read schema file") {
@@ -42,12 +43,12 @@ func TestSchemaFormatReadAndRegistryFailures(t *testing.T) {
 	}
 	restoreReadFile()
 
-	replaceHook(t, &schemaBlockDecoders, func() []engine.BlockDecoder {
-		return []engine.BlockDecoder{invalidBlockDecoder{}}
+	invalidRegistry := testPostgresRegistry(t, func(descriptor *engine.EngineDescriptor) {
+		descriptor.BlockDecoders = []engine.BlockDecoder{invalidBlockDecoder{}}
 	})
 	stdout.Reset()
 	stderr.Reset()
-	if code := Execute([]string{"schema", "format", path}, &stdout, &stderr); code != 1 {
+	if code := Execute(invalidRegistry, []string{"schema", "format", path}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(registry failure) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "cannot initialise schema validators") {
@@ -63,7 +64,7 @@ func TestSchemaFormatFormatDiagnosticsWriteNothing(t *testing.T) {
 		return nil, []schema.Diagnostic{schemaPathDiagnostic(filename, "forced format failure")}
 	})
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", path}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "format", path}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(format failure) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "forced format failure") {
@@ -86,7 +87,7 @@ func TestSchemaFormatWriteErrorReportsAndPreservesFile(t *testing.T) {
 		return nil, errors.New("create failed")
 	})
 	var stdout, stderr bytes.Buffer
-	if code := Execute([]string{"schema", "format", path}, &stdout, &stderr); code != 1 {
+	if code := executePostgres(t, []string{"schema", "format", path}, &stdout, &stderr); code != 1 {
 		t.Fatalf("Execute(write failure) = %d, want 1", code)
 	}
 	if !strings.Contains(stderr.String(), "cannot write schema file") {
@@ -229,7 +230,7 @@ func TestWriteSchemaFileAtomicSuccess(t *testing.T) {
 }
 
 func TestDiscoverSchemaFilesEmptyDirectory(t *testing.T) {
-	paths, diagnostics := discoverSchemaFiles([]string{t.TempDir()})
+	paths, diagnostics := discoverSchemaFiles(testPostgresRegistry(t), []string{t.TempDir()})
 	if len(paths) != 0 || len(diagnostics) != 0 {
 		t.Fatalf("discoverSchemaFiles(empty) = %v, %#v", paths, diagnostics)
 	}
@@ -241,7 +242,7 @@ func TestDiscoverSchemaFilesStatFailure(t *testing.T) {
 	replaceHook(t, &schemaStatPath, func(string) (os.FileInfo, error) {
 		return nil, errors.New("stat failed")
 	})
-	_, diagnostics := discoverSchemaFiles([]string{path})
+	_, diagnostics := discoverSchemaFiles(testPostgresRegistry(t), []string{path})
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "cannot access schema path") {
 		t.Fatalf("discoverSchemaFiles(stat failure) diagnostics = %#v", diagnostics)
 	}

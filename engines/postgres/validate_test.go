@@ -72,6 +72,9 @@ func TestValidateObjectsBranches(t *testing.T) {
 	if result := ValidateDirectory(directory); len(result) != 0 {
 		t.Fatalf("ValidateDirectory() = %#v", result)
 	}
+	if result := (Validator{}).ValidateDirectory(directory); len(result) != 0 {
+		t.Fatalf("Validator.ValidateDirectory() = %#v", result)
+	}
 }
 
 func TestCheckAttributesSkipsForEach(t *testing.T) {

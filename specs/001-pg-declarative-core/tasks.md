@@ -252,7 +252,7 @@ dispatch tests without database-specific logic in commands.
 **Independent Test**: register a fake engine, invoke the engine contract through
 the CLI seam and assert duplicate/unknown engine errors and import boundaries.
 
-- [ ] T031 [US4] Add fake engine conformance tests and core import-boundary
+- [x] T031 [US4] Add fake engine conformance tests and core import-boundary
       tests in `pkg/engine/fake_test.go`, `command/boundary_test.go` and engine
       dispatch tests proving duplicate registration, unknown engines/suffixes
       and unimplemented operation errors (FR-103; epic #4; depends on T006,
