@@ -201,7 +201,7 @@ objects fail with no HCL output.
       engine dispatch and failure handling in `command/schema.go`,
       `command/schema_inspect.go` with tests (FR-103, FR-105, FR-107, FR-111;
       epic #4; depends on T006, T007, T016, T023)
-- [ ] T025 [P] [US2] Build the environment-gated PostgreSQL/PostGIS integration
+- [x] T025 [P] [US2] Build the environment-gated PostgreSQL/PostGIS integration
       harness in `internal/testdb/` with unit tests for gating and skip
       behaviour (FR-104, SC-101, SC-102, SC-103; epic #6; depends on T001)
 - [ ] T026 [US2] Add PostgreSQL core-schema integration tests and golden
