@@ -2,9 +2,11 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/geo-gaussian/bering/pkg/engine"
 	"github.com/geo-gaussian/bering/pkg/schema"
+	"github.com/hashicorp/hcl/v2"
 )
 
 // Inspector reads PostgreSQL catalog state through a read-only session.
@@ -24,7 +26,19 @@ func (Inspector) Inspect(ctx context.Context, request engine.InspectRequest) (sc
 	return database, nil
 }
 
-// inspectCatalog is populated by the catalog inspection tasks.
-func inspectCatalog(context.Context, catalogSession, *schema.Database) error {
+func inspectCatalog(ctx context.Context, session catalogSession, database *schema.Database) error {
+	schemas, err := inspectCoreCatalog(ctx, session)
+	if err != nil {
+		return err
+	}
+	for _, value := range schemas {
+		address, err := schema.NewAddress("schema", value.Name)
+		if err != nil {
+			return fmt.Errorf("inspect schema %q: %w", value.Name, err)
+		}
+		if err := database.AddSchema(newObject(address, value, hcl.Range{})); err != nil {
+			return fmt.Errorf("inspect schema %q: %w", value.Name, err)
+		}
+	}
 	return nil
 }

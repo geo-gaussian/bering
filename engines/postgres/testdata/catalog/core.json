@@ -1,0 +1,160 @@
+{
+  "schemas": [
+    {
+      "name": "app",
+      "comment": ""
+    },
+    {
+      "name": "empty",
+      "comment": "Empty schema"
+    },
+    {
+      "name": "public",
+      "comment": "Public \"schema\""
+    }
+  ],
+  "tables": [
+    {
+      "schema": "app",
+      "name": "accounts",
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "name": "users",
+      "comment": "Application users"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "app",
+      "table": "accounts",
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "default": "",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": false,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "default": "",
+      "identity": "a",
+      "identity_start": 1,
+      "identity_increment": 1,
+      "serial": false,
+      "comment": "Primary \"identifier\""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "legacy_id",
+      "type": "integer",
+      "nullable": true,
+      "default": "nextval('public.users_legacy_id_seq'::regclass)",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": true,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "small_code",
+      "type": "smallint",
+      "nullable": true,
+      "default": "nextval('small_seq'::regclass)",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": true,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "big_code",
+      "type": "bigint",
+      "nullable": true,
+      "default": "nextval('big_seq'::regclass)",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": true,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "email",
+      "type": "character varying(255)",
+      "nullable": false,
+      "default": "",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": false,
+      "comment": "Email"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "location",
+      "type": "geometry(Point, 4326)[]",
+      "nullable": true,
+      "default": "",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": false,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "nextval_manual",
+      "type": "integer",
+      "nullable": true,
+      "default": "nextval('public.other_seq'::regclass)",
+      "identity": "",
+      "identity_start": null,
+      "identity_increment": null,
+      "serial": false,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "custom_identity",
+      "type": "bigint",
+      "nullable": false,
+      "default": "nextval('ignored'::regclass)",
+      "identity": "d",
+      "identity_start": 100,
+      "identity_increment": 5,
+      "serial": false,
+      "comment": ""
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "partial_identity",
+      "type": "integer",
+      "nullable": false,
+      "default": "",
+      "identity": "a",
+      "identity_start": null,
+      "identity_increment": 2,
+      "serial": false,
+      "comment": ""
+    }
+  ]
+}
