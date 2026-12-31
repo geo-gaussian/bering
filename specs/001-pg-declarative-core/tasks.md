@@ -177,7 +177,7 @@ objects fail with no HCL output.
       identity/serial state in `engines/postgres/catalog.go` with fixture tests
       under `engines/postgres/testdata/catalog/` (FR-104; epic #5; depends on
       T005, T017)
-- [ ] T019 [US2] Inspect primary keys, foreign keys, unique/check constraints
+- [x] T019 [US2] Inspect primary keys, foreign keys, unique/check constraints
       and enum types in `engines/postgres/constraints.go`,
       `engines/postgres/enums.go` with fixture tests (FR-104, FR-108; epic #5;
       depends on T018)

@@ -75,6 +75,12 @@ func (f *fakeRows) Scan(dest ...any) error {
 				return fmt.Errorf("value %d is %T, want int64", index, values[index])
 			}
 			*typed = pgtype.Int8{Int64: value, Valid: true}
+		case *[]string:
+			value, ok := values[index].([]string)
+			if !ok {
+				return fmt.Errorf("value %d is %T, want []string", index, values[index])
+			}
+			*typed = append([]string(nil), value...)
 		default:
 			return fmt.Errorf("unsupported destination %T", target)
 		}

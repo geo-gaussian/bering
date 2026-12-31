@@ -74,3 +74,8 @@ refobjsubid
 attnum
 adnum
 seqrelid
+pkey
+conrelid
+confrelid
+confupdtype
+enumtypid
