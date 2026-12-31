@@ -169,7 +169,7 @@ fails closed on unsupported objects.
 byte-identical output and round-trip equivalence, and confirm unsupported
 objects fail with no HCL output.
 
-- [ ] T017 [US2] Implement the pgx/v5 connection lifecycle, read-only catalog
+- [x] T017 [US2] Implement the pgx/v5 connection lifecycle, read-only catalog
       session and redacted connection errors in `engines/postgres/conn.go`,
       `engines/postgres/inspect.go` with unit tests (FR-104, FR-105; epic #5;
       depends on T006, T007)
