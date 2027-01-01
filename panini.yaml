@@ -1,0 +1,5 @@
+spell-overrides:
+  ignore-paths:
+    - .agents/skills/**
+  dictionaries:
+    project-terms: .panini/project-terms.txt
