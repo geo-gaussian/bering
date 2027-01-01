@@ -132,8 +132,8 @@ also runs unit/fixture checks on FreeBSD VM and Windows runners.
 
 ## 🚪 Stage 1 Exit Evidence
 
-Before Stage 1 exits, record the PostgreSQL/PostGIS integration results,
-FreeBSD VM smoke output, Windows job output, byte-identical fixture checks and
-documentation/CLI reference currency (`make docs`). Exit requires all
-requirements `FR-101`–`FR-111` and success criteria `SC-101`–`SC-104` to have
-linked ticket evidence.
+Stage 1 validation results are recorded in [evidence.md](./evidence.md),
+including the PostgreSQL/PostGIS integration results, local quickstart
+checks, FreeBSD VM smoke output, Windows job output, byte-identical fixture
+checks, documentation/CLI reference currency (`make docs`) and requirement
+traceability for `FR-101`–`FR-111` and `SC-101`–`SC-104`.

@@ -272,7 +272,7 @@ evidence.
       `DEVELOPMENT.md` and generated `docs/cli-reference.md` (via `make docs`)
       for new commands, packages and dependency licence records (FR-104,
       FR-105, FR-107, FR-110, FR-111; epic #6; depends on T015, T024)
-- [ ] T033 Run the [quickstart.md](./quickstart.md) validation scenarios on
+- [x] T033 Run the [quickstart.md](./quickstart.md) validation scenarios on
       PostgreSQL/PostGIS, FreeBSD VM and Windows, record evidence and update
       `ARCHITECTURE.md`/Stage 1 documentation (FR-107, SC-101, SC-102, SC-103,
       SC-104; epic #6; depends on T026, T027, T028, T030, T031, T032)

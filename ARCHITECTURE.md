@@ -175,6 +175,8 @@ specifications can promote them into Stages with reviewed requirements.
   CI service containers for round-trip and fail-closed verification.
 - FreeBSD VM runtime checks as the primary platform gate; Windows build and
   test jobs; Linux/macOS cross-build support.
+- Stage 1 exit validation results are recorded in
+  [evidence.md](./specs/001-pg-declarative-core/evidence.md).
 
 ## 🔭 Open Decisions
 
@@ -202,4 +204,5 @@ specifications can promote them into Stages with reviewed requirements.
 - [Bering HCL v1 specification](./docs/bering-hcl-v1.md)
 - [CLI reference](./docs/cli-reference.md)
 - [Stage 1 quickstart](./specs/001-pg-declarative-core/quickstart.md)
+- [Stage 1 exit evidence](./specs/001-pg-declarative-core/evidence.md)
 - [Third-party notices](./THIRD_PARTY_NOTICES.md)
