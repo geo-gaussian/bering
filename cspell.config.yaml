@@ -1,9 +1,0 @@
-version: '0.2'
-
-dictionaryDefinitions:
-  - name: project-terms
-    path: .cspell/project-terms.txt
-    addWords: true
-
-dictionaries:
-  - project-terms

@@ -5,10 +5,10 @@
 Requires Go 1.26.5, POSIX `sh`, `make` and `awk`. Spec Kit managed assets live
 under `.specify/` and are initialised with the `opencode` integration.
 
-Spelling is checked in GitHub CI through the pinned Panini reusable workflow.
+Spelling is checked in GitHub CI through the pinned Panini composite action.
 To run `make check-spelling` locally, install Bun 1.5.0 and link the Panini CLI
 from a Panini checkout. The Forgejo workflow omits spelling because Panini
-currently exposes a GitHub Actions reusable workflow.
+currently exposes a GitHub Actions composite action.
 
 ## 🧱 Repository Layout
 
