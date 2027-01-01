@@ -1,16 +1,20 @@
 ---
-name: pull-request-lifecycle
+name: sdd-template-pull-request-lifecycle
 description: Use when preparing a ticket branch, opening or promoting a pull request, responding to review feedback, managing stacked layers or verifying post-merge completion in a repository using this workflow.
 license: BSD-3-Clause
 compatibility: Requires a repository checkout with the repository's documented Git, ticketing and pull-request tooling; some steps need an authenticated GitHub CLI or continuous-integration access when the repository uses them.
+metadata:
+  module: sdd-template
+  module-version: unreleased
+  source: skills/pull-request-lifecycle/SKILL.md
 ---
 
 # 🔄 Pull-Request Lifecycle
 
 Use this skill for every pull request in a repository using this workflow.
-Read [AGENTS.md](../../../AGENTS.md),
-[CONTRIBUTING.md](../../../CONTRIBUTING.md),
-[DEVELOPMENT.md](../../../DEVELOPMENT.md) and the repository pull-request
+Read `AGENTS.md`,
+`CONTRIBUTING.md`,
+`DEVELOPMENT.md` and the repository pull-request
 template, normally `.github/pull_request_template.md`, first; they remain
 canonical.
 
@@ -102,9 +106,9 @@ state-sync job marks the pull request ready on success or returns it to draft
 on failure. Avoid editing the pull request body or branch unnecessarily
 because each event can start another run. Wait until the repository reports the
 pull request mergeable and `CLEAN` with all required checks passing. Never
-merge, squash, rebase or push to the default branch unless the repository
-explicitly authorises that action; stop at ready for maintainer review and
-merge.
+merge, squash,
+rebase or push to the default branch unless the repository explicitly
+authorises that action; stop at ready for maintainer review and merge.
 
 ## 🔁 Review Feedback and Changes
 
@@ -132,7 +136,11 @@ merge.
 1. When a ticket needs more than one pull request, plan the layers and use the
    repository's documented native stack mechanism before opening the pull
    requests. Do not create disconnected branch-to-branch pull requests without
-   the required native stack.
+   the required native stack. Keep each native stack vertical, targeting at
+   most three pull requests and never exceeding four. If the work needs a
+   fifth layer, stop and split the remaining scope into a new task and ticket
+   before opening or promoting another layer; do not create horizontal
+   client, backend or handler chains to stay under the line limit.
 2. Create each layer from the branch below it and target the previous layer
    branch unless the documented stack process assigns targets. Keep title and
    body tied to the same ticket and task, with `Refs #<issue>` until the final

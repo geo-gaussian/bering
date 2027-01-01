@@ -88,6 +88,11 @@ for container and validation examples.
   built binary to check formatting, `--check`, atomic rewrite and optional
   database inspection.
 
+Repository-specific project skills live under `.opencode/skills/`. Portable
+skills owned by `geo-gaussian/sdd-template` and `geo-gaussian/joyce` are
+installed under `.agents/skills/` with provenance metadata and must not be
+edited locally.
+
 ## 🧭 Spec-Driven Work
 
 1. Read the Stage in [BRD.md](./BRD.md) and the constitution.

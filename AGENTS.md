@@ -56,7 +56,7 @@ making relevant changes.
 
 ## 🔀 Pull Request Lifecycle
 
-- Read [.opencode/skills/pull-request-lifecycle/SKILL.md](./.opencode/skills/pull-request-lifecycle/SKILL.md).
+- Read [.agents/skills/sdd-template-pull-request-lifecycle/SKILL.md](./.agents/skills/sdd-template-pull-request-lifecycle/SKILL.md).
 - Open draft PRs using the template; include `Task:`, `Requirements:` (Stage
   scoped IDs such as `FR-101`), `Closes`/`Refs` and ticked high-level Testing
   boxes before opening.
